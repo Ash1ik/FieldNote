@@ -12,6 +12,14 @@
     <string name="action_sign_in">Sign in</string>
     <string name="sign_in_footer">Use your work account to get started.</string>
 
+    <!-- Login Error messages -->
+    <string name="login_error_email_required">Enter your work email.</string>
+    <string name="login_error_email_invalid">Enter a valid email address.</string>
+    <string name="login_error_password_required">Enter your password.</string>
+    <string name="login_error_credentials">Email or password is incorrect.</string>
+    <string name="login_loading">Signing in…</string>
+    <string name="login_success">Signed in successfully (demo).</string>
+
     <!-- My Reports -->
     <string name="title_my_reports">My Reports</string>
     <string name="factory_department_format">%1$s / %2$s</string>

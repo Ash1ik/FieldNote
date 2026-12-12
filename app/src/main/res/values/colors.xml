@@ -13,6 +13,7 @@
     <!-- Synced badge / sign-in offline info panel -->
     <color name="fn_synced_bg">#DAEDE2</color>
     <color name="fn_synced_text">@color/fn_primary</color>
+    <color name="fn_success_text">@color/fn_primary</color>
 
     <!-- Pending badge / offline warning banner -->
     <color name="fn_pending_bg">#F7E8C7</color>
@@ -21,4 +22,7 @@
     <!-- Failed badge -->
     <color name="fn_failed_bg">#F8E6E3</color>
     <color name="fn_failed_text">#AA3934</color>
+
+    <color name="fn_selection_highlight">#33125643</color>
+    <color name="fn_status_bar">#1B1A1F</color>
 </resources>
