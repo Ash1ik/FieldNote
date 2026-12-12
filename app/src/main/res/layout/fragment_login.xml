@@ -14,22 +14,22 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:background="@color/fn_background"
+            android:gravity="center"
             android:orientation="vertical"
-            app:layout_constraintWidth_max="320dp"
-            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            android:background="@color/fn_background">
+            app:layout_constraintWidth_max="320dp">
 
             <!-- FieldNote icon -->
             <com.google.android.material.imageview.ShapeableImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:src="@drawable/fieldnote_splash_icon"
-                android:layout_gravity="center"
-                android:scaleType="centerCrop"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
                 android:layout_marginBottom="@dimen/fn_gap_large"
                 android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:src="@drawable/fieldnote_splash_icon"
                 app:shapeAppearanceOverlay="@style/FieldNoteLogoCorners" />
 
             <!-- Title -->
@@ -56,6 +56,7 @@
                 app:cardCornerRadius="@dimen/fn_radius_card_button"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -68,7 +69,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/sign_in_offline_title"
                         android:textAppearance="@style/FieldNoteTextBold"
-                        android:textSize="14sp"/>
+                        android:textSize="14sp" />
 
                     <!-- FieldNote text -->
                     <TextView
@@ -78,7 +79,7 @@
                         android:text="@string/sign_in_offline_body"
                         android:textAppearance="@style/FieldNoteTextRegular"
                         android:textColor="@color/fn_primary"
-                        android:textSize="12sp"/>
+                        android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -94,14 +95,14 @@
                 <!-- Input text for email -->
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/email_input"
+                    style="@style/FieldNoteInputText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:autofillHints="emailAddress"
-                    android:singleLine="true"
                     android:imeOptions="actionNext"
                     android:inputType="textEmailAddress"
                     android:minHeight="@dimen/fn_input_min_height"
-                    style="@style/FieldNoteInputText" />
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Outlined text field for password -->
@@ -118,13 +119,13 @@
                 <!-- Input text for password -->
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/password_input"
+                    style="@style/FieldNoteInputText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:autofillHints="password"
                     android:imeOptions="actionDone"
                     android:inputType="textPassword"
-                    android:minHeight="@dimen/fn_input_min_height"
-                    style="@style/FieldNoteInputText" />
+                    android:minHeight="@dimen/fn_input_min_height" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <FrameLayout
@@ -149,8 +150,8 @@
                     android:importantForAccessibility="no"
                     android:indeterminate="true"
                     android:visibility="gone"
-                    app:indicatorSize="18dp"
                     app:indicatorColor="@color/fn_surface"
+                    app:indicatorSize="18dp"
                     app:trackColor="@android:color/transparent"
                     app:trackThickness="3dp" />
 
