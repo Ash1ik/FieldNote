@@ -1,0 +1,51 @@
+<resources>
+    <string name="app_name">FieldNote</string>
+
+    <!-- Sign in -->
+    <string name="sign_in_subtitle">Factory maintenance reports</string>
+    <string name="sign_in_offline_title">Built for the factory floor</string>
+    <string name="sign_in_offline_body">Save reports without internet after sign-in.</string>
+    <string name="label_work_email">Work email</string>
+    <string name="label_password">Password</string>
+    <string name="action_show_password">Show</string>
+    <string name="action_hide_password">Hide</string>
+    <string name="action_sign_in">Sign in</string>
+    <string name="sign_in_footer">Use your work account to get started.</string>
+
+    <!-- My Reports -->
+    <string name="title_my_reports">My Reports</string>
+    <string name="factory_department_format">%1$s / %2$s</string>
+    <string name="offline_title">Offline</string>
+    <string name="offline_sync_message">Reports will sync when you reconnect.</string>
+    <string name="label_total">Total</string>
+    <string name="status_synced">Synced</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_failed">Failed</string>
+    <string name="title_recent_reports">Recent reports</string>
+    <string name="filter_all">All</string>
+    <string name="report_row_meta_format">%1$s / %2$s</string>
+
+    <!-- New report -->
+    <string name="title_new_report">New report</string>
+    <string name="new_report_subtitle">Log an issue as soon as you see it.</string>
+    <string name="label_issue_title">Issue title</string>
+    <string name="label_location">Location</string>
+    <string name="label_description">Description</string>
+    <string name="label_optional_photo">Photo (optional)</string>
+    <string name="action_add_photo">Add photo</string>
+    <string name="new_report_offline_message">Works offline. Sync starts when you reconnect.</string>
+    <string name="action_save_report">Save report</string>
+
+    <!-- Report details -->
+    <string name="title_report_details">Report details</string>
+    <string name="report_id_format">REPORT %1$s</string>
+    <string name="status_pending_sync">Pending sync</string>
+    <string name="reported_at_format">Reported %1$s</string>
+    <string name="report_saved_locally">Saved on this device. Not yet synced.</string>
+    <string name="action_share_report">Share report</string>
+    <string name="share_report_hint">Share as text or with the attached photo.</string>
+
+    <!-- Accessibility -->
+    <string name="action_go_back">Go back</string>
+    <string name="description_report_photo">Attached report photo</string>
+</resources>

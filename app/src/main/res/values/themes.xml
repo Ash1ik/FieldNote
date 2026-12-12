@@ -1,0 +1,12 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.FieldNote" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/fn_primary</item>
+        <item name="colorOnPrimary">@color/fn_surface</item>
+        <item name="colorSurface">@color/fn_surface</item>
+        <item name="colorOnSurface">@color/fn_text_primary</item>
+        <item name="android:windowBackground">@color/fn_background</item>
+    </style>
+
+    <style name="Theme.FieldNote" parent="Base.Theme.FieldNote" />
+</resources>

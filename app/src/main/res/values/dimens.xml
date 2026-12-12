@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Screen padding and spacing -->
+    <dimen name="fn_screen_padding">20dp</dimen>
+    <dimen name="fn_summary_gap">4dp</dimen>
+
+    <!-- Suggested gaps: label, field, section -->
+    <dimen name="fn_gap_small">8dp</dimen>
+    <dimen name="fn_gap_medium">12dp</dimen>
+    <dimen name="fn_gap_large">24dp</dimen>
+
+    <!-- Touch targets and input borders -->
+    <dimen name="fn_touch_target_min">48dp</dimen>
+    <dimen name="fn_button_min_height">48dp</dimen>
+    <dimen name="fn_input_border">1dp</dimen>
+    <dimen name="fn_input_border_focused">2dp</dimen>
+
+    <!-- Corner radius -->
+    <dimen name="fn_radius_input">10dp</dimen>
+    <dimen name="fn_radius_summary_card">10dp</dimen>
+    <dimen name="fn_radius_report_row">11dp</dimen>
+    <dimen name="fn_radius_card_button">12dp</dimen>
+
+    <!-- Component reference heights -->
+    <dimen name="fn_input_min_height">49dp</dimen>
+    <dimen name="fn_description_min_height">80dp</dimen>
+    <dimen name="fn_add_photo_min_height">52dp</dimen>
+    <dimen name="fn_offline_banner_min_height">54dp</dimen>
+    <dimen name="fn_summary_card_min_height">67dp</dimen>
+    <dimen name="fn_report_row_min_height">72dp</dimen>
+    <dimen name="fn_status_chip_visual_height">25dp</dimen>
+    <dimen name="fn_photo_preview_height">104dp</dimen>
+
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core palette -->
+    <color name="fn_background">#F6F8F4</color>
+    <color name="fn_surface">#FFFFFF</color>
+    <color name="fn_text_primary">#182D26</color>
+    <color name="fn_text_secondary">#4C6258</color>
+    <color name="fn_primary">#125643</color>
+    <color name="fn_border">#D2DED6</color>
+
+    <color name="boxStrokeColor">@color/fn_primary</color>
+
+    <!-- Synced badge / sign-in offline info panel -->
+    <color name="fn_synced_bg">#DAEDE2</color>
+    <color name="fn_synced_text">@color/fn_primary</color>
+
+    <!-- Pending badge / offline warning banner -->
+    <color name="fn_pending_bg">#F7E8C7</color>
+    <color name="fn_pending_text">#6E470B</color>
+
+    <!-- Failed badge -->
+    <color name="fn_failed_bg">#F8E6E3</color>
+    <color name="fn_failed_text">#AA3934</color>
+</resources>
