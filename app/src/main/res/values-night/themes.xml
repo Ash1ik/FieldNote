@@ -1,7 +1,26 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.FieldNote" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/fn_primary</item>
+        <item name="colorOnPrimary">@color/fn_surface</item>
+        <item name="colorSurface">@color/fn_surface</item>
+        <item name="colorOnSurface">@color/fn_text_primary</item>
+        <item name="android:colorAccent">@color/fn_primary</item>
+        <item name="colorControlActivated">@color/fn_primary</item>
+        <item name="colorOnSurfaceVariant">@color/fn_text_secondary</item>
+        <item name="colorOutline">@color/fn_border</item>
+        <item name="colorError">@color/fn_failed_text</item>
+        <item name="android:colorControlActivated">@color/fn_primary</item>
+        <item name="android:textColorHighlight">@color/fn_selection_highlight</item>
+        <item name="android:statusBarColor">@color/fn_status_bar</item>
     </style>
+
+    <style name="Theme.FieldNote.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/fn_status_bar</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/fieldnote_splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.FieldNote</item>
+        <item name="android:statusBarColor">@color/fn_status_bar</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
 </resources>

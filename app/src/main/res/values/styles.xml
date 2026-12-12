@@ -48,6 +48,7 @@
         <item name="android:textSize">10sp</item>
     </style>
 
+    <!-- Outline text field style for  email and password -->
     <style name="FieldNoteOutlinedField"
         parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundColor">@color/fn_surface</item>
@@ -55,6 +56,10 @@
         <item name="android:textColorHint">@color/fn_text_secondary</item>
         <item name="hintTextColor">@color/fn_primary</item>
         <item name="cursorColor">@color/fn_primary</item>
+        <item name="errorTextColor">@color/fn_failed_text</item>
+        <item name="errorIconTint">@color/fn_failed_text</item>
+        <item name="boxStrokeErrorColor">@color/fn_failed_text</item>
+        <item name="cursorErrorColor">@color/fn_failed_text</item>
         <item name="boxStrokeWidth">@dimen/fn_input_border</item>
         <item name="boxStrokeWidthFocused">@dimen/fn_input_border_focused</item>
         <item name="boxCornerRadiusTopStart">@dimen/fn_radius_input</item>
@@ -63,6 +68,7 @@
         <item name="boxCornerRadiusBottomEnd">@dimen/fn_radius_input</item>
     </style>
 
+    <!-- Primary button style -->
     <style name="FieldNotePrimaryButton" parent="Widget.Material3.Button">
         <item name="android:fontFamily">@font/dejavu_sans_bold</item>
         <item name="android:textSize">14sp</item>
@@ -71,6 +77,12 @@
         <item name="android:minHeight">@dimen/fn_button_min_height</item>
         <item name="backgroundTint">@color/fn_primary</item>
         <item name="cornerRadius">@dimen/fn_radius_card_button</item>
+    </style>
+
+    <!-- FieldNote icon style -->
+    <style name="FieldNoteLogoCorners">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
     </style>
 
 </resources>
