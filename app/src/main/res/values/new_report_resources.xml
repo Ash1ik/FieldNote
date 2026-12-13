@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nr_title">New report</string>
+    <string name="nr_subtitle">Log an issue as soon as you see it.</string>
+    <string name="nr_issue_title">Issue title</string>
+    <string name="nr_location">Location</string>
+    <string name="nr_description">Description</string>
+    <string name="nr_photo">Photo (optional)</string>
+    <string name="nr_add_photo">+ Add photo</string>
+    <string name="nr_offline_note">Works offline. Sync starts when you reconnect.</string>
+    <string name="nr_save">Save report</string>
+    <string name="nr_back">Back</string>
+
+    <dimen name="fn_nr_gap_small">8dp</dimen>
+    <dimen name="fn_nr_gap_medium">12dp</dimen>
+    <dimen name="fn_nr_gap_large">20dp</dimen>
+    <dimen name="fn_nr_gap_section">28dp</dimen>
+    <dimen name="fn_nr_field_min_height">48dp</dimen>
+    <dimen name="fn_nr_description_min_height">96dp</dimen>
+    <dimen name="fn_nr_photo_radius">10dp</dimen>
+    <dimen name="fn_nr_photo_stroke">1dp</dimen>
+    <dimen name="fn_nr_icon_size">24dp</dimen>
+
+    <style name="NewReportLabel" parent="MyReportsText">
+        <item name="android:layout_marginBottom">@dimen/fn_nr_gap_small</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

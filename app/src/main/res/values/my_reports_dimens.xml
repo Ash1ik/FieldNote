@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spacing -->
+    <dimen name="fn_reports_zero">0dp</dimen>
+    <dimen name="fn_reports_space_2">2dp</dimen>
+    <dimen name="fn_reports_space_4">4dp</dimen>
+    <dimen name="fn_reports_space_6">6dp</dimen>
+    <dimen name="fn_reports_space_8">8dp</dimen>
+    <dimen name="fn_reports_space_9">9dp</dimen>
+    <dimen name="fn_reports_space_12">12dp</dimen>
+    <dimen name="fn_reports_space_16">16dp</dimen>
+    <dimen name="fn_reports_space_18">18dp</dimen>
+    <dimen name="fn_reports_empty_padding">20dp</dimen>
+
+    <!-- Corners and border -->
+    <dimen name="fn_reports_stat_radius">10dp</dimen>
+    <dimen name="fn_reports_row_radius">11dp</dimen>
+    <dimen name="fn_reports_banner_radius">12dp</dimen>
+    <dimen name="fn_reports_filter_radius">12dp</dimen>
+    <dimen name="fn_reports_badge_radius">14dp</dimen>
+    <dimen name="fn_reports_card_stroke">1dp</dimen>
+
+    <!-- Minimum sizes -->
+    <dimen name="fn_reports_stat_min_height">67dp</dimen>
+    <dimen name="fn_reports_row_min_height">72dp</dimen>
+    <dimen name="fn_reports_filter_min_height">25dp</dimen>
+    <dimen name="fn_reports_touch_min_height">48dp</dimen>
+</resources>

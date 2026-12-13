@@ -53,6 +53,7 @@
     <string name="action_share_report">Share report</string>
     <string name="share_report_hint">Share as text or with the attached photo.</string>
 
+
     <!-- Accessibility -->
     <string name="action_go_back">Go back</string>
     <string name="description_report_photo">Attached report photo</string>

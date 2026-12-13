@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mr_title">My Reports</string>
+    <string name="mr_factory_demo">Factory A / Maintenance</string>
+    <string name="mr_offline">Offline</string>
+    <string name="mr_offline_body">Reports will sync when you reconnect.</string>
+    <string name="mr_total">Total</string>
+    <string name="mr_synced">Synced</string>
+    <string name="mr_pending">Pending</string>
+    <string name="mr_failed">Failed</string>
+    <string name="mr_recent">Recent reports</string>
+    <string name="mr_all">All</string>
+    <string name="mr_empty">No reports to show</string>
+    <string name="mr_unknown">Unknown status</string>
+    <string name="mr_new_report">+ New report</string>
+    <string name="mr_seed">Line 3 sewing machine motor not running</string>
+    <string name="mr_today_at">Today, %1$s</string>
+    <string name="mr_time_unknown">Time not recorded</string>
+</resources>

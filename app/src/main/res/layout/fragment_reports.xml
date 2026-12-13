@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fn_background"
+    android:orientation="vertical"
+    android:padding="@dimen/fn_screen_padding">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/MyReportsText"
+                android:text="@string/mr_title"
+                android:textSize="27sp"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/MyReportsText"
+                android:layout_marginTop="@dimen/fn_reports_space_8"
+                android:text="@string/mr_factory_demo"
+                android:textColor="@color/fn_text_secondary"
+                android:textSize="13sp" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/offline_banner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/fn_reports_space_18"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/fn_pending_bg"
+                app:cardCornerRadius="@dimen/fn_reports_banner_radius"
+                app:cardElevation="@dimen/fn_reports_zero"
+                app:strokeWidth="@dimen/fn_reports_zero"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/fn_reports_space_12">
+
+                    <TextView
+                        style="@style/MyReportsText"
+                        android:text="@string/mr_offline"
+                        android:textColor="@color/fn_pending_text"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/MyReportsText"
+                        android:layout_marginTop="@dimen/fn_reports_space_2"
+                        android:text="@string/mr_offline_body"
+                        android:textColor="@color/fn_pending_text"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/fn_reports_space_16"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <include
+                    android:id="@+id/stat_total"
+                    layout="@layout/view_report_stat"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <include
+                    android:id="@+id/stat_synced"
+                    layout="@layout/view_report_stat"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/fn_reports_space_4"
+                    android:layout_weight="1" />
+
+                <include
+                    android:id="@+id/stat_pending"
+                    layout="@layout/view_report_stat"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/fn_reports_space_4"
+                    android:layout_weight="1" />
+
+                <include
+                    android:id="@+id/stat_failed"
+                    layout="@layout/view_report_stat"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/fn_reports_space_4"
+                    android:layout_weight="1" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/MyReportsText"
+                android:layout_marginTop="@dimen/fn_reports_space_16"
+                android:text="@string/mr_recent"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/report_filters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:checkedChip="@+id/filter_all"
+                    app:chipSpacingHorizontal="@dimen/fn_reports_space_6"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/filter_all"
+                        style="@style/MyReportsFilter"
+                        android:text="@string/mr_all" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/filter_synced"
+                        style="@style/MyReportsFilter"
+                        android:text="@string/mr_synced" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/filter_pending"
+                        style="@style/MyReportsFilter"
+                        android:text="@string/mr_pending" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/filter_failed"
+                        style="@style/MyReportsFilter"
+                        android:text="@string/mr_failed" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <TextView
+                android:id="@+id/reports_empty"
+                style="@style/MyReportsText"
+                android:gravity="center"
+                android:paddingTop="@dimen/fn_reports_empty_padding"
+                android:paddingBottom="@dimen/fn_reports_empty_padding"
+                android:text="@string/mr_empty"
+                android:textColor="@color/fn_text_secondary"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/report_rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/new_report_button"
+        style="@style/FieldNotePrimaryButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/fn_reports_space_12"
+        android:minHeight="@dimen/fn_reports_touch_min_height"
+        android:text="@string/mr_new_report"
+        android:textSize="14sp" />
+</LinearLayout>

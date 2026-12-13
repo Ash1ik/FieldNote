@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fn_background"
+    android:fillViewport="true">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/fn_screen_padding"
+        android:paddingEnd="@dimen/fn_screen_padding">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintWidth_max="480dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/back_button"
+                    android:layout_width="@dimen/fn_nr_field_min_height"
+                    android:layout_height="@dimen/fn_nr_field_min_height"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/nr_back"
+                    app:srcCompat="@drawable/ic_back" />
+
+                <TextView
+                    style="@style/MyReportsText"
+                    android:text="@string/nr_title"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/MyReportsText"
+                android:layout_marginTop="@dimen/fn_nr_gap_small"
+                android:text="@string/nr_subtitle"
+                android:textColor="@color/fn_text_secondary"
+                android:textSize="13sp" />
+
+            <TextView
+                style="@style/NewReportLabel"
+                android:layout_marginTop="@dimen/fn_nr_gap_section"
+                android:labelFor="@id/issue_title_input"
+                android:text="@string/nr_issue_title" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/issue_title_layout"
+                style="@style/FieldNoteOutlinedField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:hintEnabled="false">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/issue_title_input"
+                    style="@style/FieldNoteInputText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapSentences"
+                    android:minHeight="@dimen/fn_nr_field_min_height"
+                    android:singleLine="true"
+                    tools:text="Sewing machine motor stopped" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/NewReportLabel"
+                android:layout_marginTop="@dimen/fn_nr_gap_medium"
+                android:labelFor="@id/location_input"
+                android:text="@string/nr_location" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/location_layout"
+                style="@style/FieldNoteOutlinedField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:hintEnabled="false">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/location_input"
+                    style="@style/FieldNoteInputText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapWords"
+                    android:minHeight="@dimen/fn_nr_field_min_height"
+                    android:singleLine="true"
+                    tools:text="Production floor / Line 3" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/NewReportLabel"
+                android:layout_marginTop="@dimen/fn_nr_gap_medium"
+                android:labelFor="@id/description_input"
+                android:text="@string/nr_description" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/description_layout"
+                style="@style/FieldNoteOutlinedField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:hintEnabled="false">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/description_input"
+                    style="@style/FieldNoteInputText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="top|start"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:minHeight="@dimen/fn_nr_description_min_height"
+                    tools:text="Machine stopped during the shift.&#10;Motor does not start." />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/NewReportLabel"
+                android:layout_marginTop="@dimen/fn_nr_gap_large"
+                android:text="@string/nr_photo" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/add_photo_button"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="start|center_vertical"
+                android:minHeight="@dimen/fn_nr_field_min_height"
+                android:paddingStart="@dimen/fn_nr_gap_medium"
+                android:paddingEnd="@dimen/fn_nr_gap_medium"
+                android:text="@string/nr_add_photo"
+                android:textColor="@color/fn_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/fn_surface"
+                app:cornerRadius="@dimen/fn_nr_photo_radius"
+                app:strokeColor="@color/fn_border"
+                app:strokeWidth="@dimen/fn_nr_photo_stroke" />
+
+            <TextView
+                style="@style/MyReportsText"
+                android:layout_marginTop="@dimen/fn_nr_gap_large"
+                android:text="@string/nr_offline_note"
+                android:textColor="@color/fn_text_secondary"
+                android:textSize="11sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/save_report_button"
+                style="@style/FieldNotePrimaryButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/fn_nr_gap_section"
+                android:minHeight="@dimen/fn_nr_field_min_height"
+                android:text="@string/nr_save" />
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.core.widget.NestedScrollView>
