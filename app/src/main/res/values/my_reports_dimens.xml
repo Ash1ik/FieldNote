@@ -25,4 +25,7 @@
     <dimen name="fn_reports_row_min_height">72dp</dimen>
     <dimen name="fn_reports_filter_min_height">25dp</dimen>
     <dimen name="fn_reports_touch_min_height">48dp</dimen>
+
+    <dimen name="fn_draft_badge_inset_horizontal">20dp</dimen>
+    <dimen name="fn_draft_badge_inset_vertical">22dp</dimen>
 </resources>

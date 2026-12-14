@@ -6,7 +6,9 @@
     android:layout_height="match_parent"
     android:background="@color/fn_background"
     android:orientation="vertical"
-    android:padding="@dimen/fn_screen_padding">
+    android:paddingLeft="@dimen/fn_screen_padding"
+    android:paddingRight="@dimen/fn_screen_padding"
+    android:paddingBottom="@dimen/fn_screen_padding">
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -146,6 +148,11 @@
                         android:id="@+id/filter_failed"
                         style="@style/MyReportsFilter"
                         android:text="@string/mr_failed" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/filter_drafts"
+                        style="@style/MyReportsFilter"
+                        android:text="@string/mr_drafts" />
+
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>
 

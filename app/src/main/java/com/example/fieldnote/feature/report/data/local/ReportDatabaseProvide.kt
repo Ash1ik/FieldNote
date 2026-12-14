@@ -13,7 +13,7 @@ object ReportDatabaseProvide {
             FieldNoteDatabase::class.java,
             "fieldnote-report-lab.db"
         )
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .build().also { database = it }
     }
 }

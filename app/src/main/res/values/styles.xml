@@ -85,4 +85,10 @@
         <item name="cornerSize">12dp</item>
     </style>
 
+    <!-- Drafts badge -->
+    <style name="FieldNoteDraftBadgeText" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
 </resources>

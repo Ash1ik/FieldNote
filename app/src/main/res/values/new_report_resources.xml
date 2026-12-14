@@ -7,7 +7,6 @@
     <string name="nr_description">Description</string>
     <string name="nr_photo">Photo (optional)</string>
     <string name="nr_add_photo">+ Add photo</string>
-    <string name="nr_offline_note">Works offline. Sync starts when you reconnect.</string>
     <string name="nr_save">Save report</string>
     <string name="nr_back">Back</string>
 
@@ -21,9 +20,21 @@
     <dimen name="fn_nr_photo_stroke">1dp</dimen>
     <dimen name="fn_nr_icon_size">24dp</dimen>
 
+    <string name="nr_offline_note">Reports are saved on this device, even offline.</string>
+    <string name="nr_title_required">Enter an issue title.</string>
+    <string name="nr_location_required">Enter a location.</string>
+    <string name="nr_description_required">Enter a description.</string>
+    <string name="nr_save_failed">Could not save the report. Try again.</string>
+
     <style name="NewReportLabel" parent="MyReportsText">
         <item name="android:layout_marginBottom">@dimen/fn_nr_gap_small</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
     </style>
+
+    <string name="nr_draft_save_failed">Could not save this draft. Leaving now will lose your unsaved changes.</string>
+    <string name="nr_draft_load_failed">Could not open this draft.</string>
+    <string name="nr_draft_retry">Retry</string>
+    <string name="nr_draft_leave">Leave without saving</string>
+    <string name="nr_draft_stay">Stay</string>
 </resources>

@@ -23,6 +23,14 @@
     <color name="fn_failed_bg">#F8E6E3</color>
     <color name="fn_failed_text">#AA3934</color>
 
-    <color name="fn_selection_highlight">#33125643</color>
+    <!-- Drafts badge text -->
+    <color name="fn_drafts_bg">#CFFFEB3B</color>
+    <color name="fn_drafts_text">#E4090909</color>
+
+    <!-- Drafts badge -->
+    <color name="fn_drafts_badge_bg">#FF564C</color>
+    <color name="fn_drafts_badge_text">#F8E6E3</color>
+
+    <color name="fn_selection_highlight">#336A6915</color>
     <color name="fn_status_bar">#1B1A1F</color>
 </resources>
