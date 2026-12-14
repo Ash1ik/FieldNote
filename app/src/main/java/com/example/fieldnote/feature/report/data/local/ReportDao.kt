@@ -12,6 +12,9 @@ interface ReportDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(report: ReportEntity): Long
 
+    @Query("DELETE FROM reports WHERE submissionId = :key AND status = 'DRAFT'")
+    suspend fun deleteDraft(key: String): Int
+
     @Query("SELECT * FROM reports ORDER BY id DESC")
     suspend fun getReportsOnce(): List<ReportEntity>
 
@@ -44,6 +47,7 @@ interface ReportDao {
 
     @Transaction
     suspend fun saveDraft(report: ReportEntity) {
+        require(report.title.isNotBlank()) { "Draft title is required" }
         val key = requireNotNull(report.submissionId)
         val updated = report.run {
             updateDraftRow(

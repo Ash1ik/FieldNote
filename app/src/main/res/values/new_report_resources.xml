@@ -37,4 +37,25 @@
     <string name="nr_draft_retry">Retry</string>
     <string name="nr_draft_leave">Leave without saving</string>
     <string name="nr_draft_stay">Stay</string>
+
+    <string name="nr_remove_empty_draft_message">This form is empty. Remove this draft?</string>
+    <string name="nr_remove_draft">Remove draft</string>
+    <string name="nr_delete_draft_failed">Could not remove the draft. Try again.</string>
+    <string name="nr_draft_title_needed">Add a title to save this draft. If you leave now, your unsaved changes will be lost.</string>
+    <string name="nr_draft_add_title">Add title</string>
+
+    <dimen name="fn_nr_icon_touch_target">48dp</dimen>
+    <string name="nr_clear_form">Clear form</string>
+    <string name="nr_delete_draft">Delete draft</string>
+    <string name="nr_delete_draft_confirm">Delete this draft? This cannot be undone.</string>
+    <string name="nr_report_actions">Report actions</string>
+
+    <string name="nr_remove_draft_title">Remove draft?</string>
+    <dimen name="fn_nr_dialog_radius">28dp</dimen>
+
+    <dimen name="fn_nr_popup_padding">8dp</dimen>
+    <dimen name="fn_nr_popup_radius">20dp</dimen>
+    <dimen name="fn_nr_popup_elevation">8dp</dimen>
+    <dimen name="fn_nr_popup_offset">4dp</dimen>
+    <dimen name="fn_nr_popup_end_gap">8dp</dimen>
 </resources>

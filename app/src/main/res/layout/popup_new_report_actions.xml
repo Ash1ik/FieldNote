@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/fn_nr_popup_padding">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/popup_clear_form"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/fn_nr_icon_touch_target"
+        android:gravity="start|center_vertical"
+        android:text="@string/nr_clear_form"
+        android:textAllCaps="false"
+        android:textColor="@color/fn_text_primary"
+        app:icon="@drawable/ic_clear"
+        app:iconGravity="start"
+        app:iconTint="@color/fn_text_secondary" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/popup_delete_draft"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/fn_nr_icon_touch_target"
+        android:gravity="start|center_vertical"
+        android:text="@string/nr_delete_draft"
+        android:textAllCaps="false"
+        android:textColor="@color/fn_failed_text"
+        app:icon="@drawable/ic_delete_outline"
+        app:iconGravity="start"
+        app:iconTint="@color/fn_failed_text" />
+
+</LinearLayout>

@@ -39,9 +39,23 @@
 
                 <TextView
                     style="@style/MyReportsText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:text="@string/nr_title"
                     android:textSize="22sp"
                     android:textStyle="bold" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/report_actions_button"
+                    android:layout_width="@dimen/fn_nr_icon_touch_target"
+                    android:layout_height="@dimen/fn_nr_icon_touch_target"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/nr_report_actions"
+                    android:scaleType="center"
+                    app:srcCompat="@drawable/ic_more_vert"
+                    app:tint="@color/fn_text_secondary" />
+
             </LinearLayout>
 
             <TextView

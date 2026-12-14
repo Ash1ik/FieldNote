@@ -1,20 +1,17 @@
 package com.example.fieldnote.feature.report
 
-import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.addCallback
-import androidx.annotation.RequiresApi
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.fieldnote.R
 import com.example.fieldnote.databinding.FragmentNewReportBinding
 import com.example.fieldnote.feature.report.data.local.ReportDatabaseProvide
 import com.example.fieldnote.feature.report.data.local.ReportEntity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -22,19 +19,21 @@ import java.util.UUID
 class NewReportFragment : Fragment(R.layout.fragment_new_report) {
 
     companion object {
+        private const val TAG = "NewReport"
         private const val ARG_DRAFT_ID = "draft_id"
         private const val KEY_SUBMISSION_ID = "submissionId"
         private const val KEY_LAST_ATTEMPT = "last_save_attempt"
         private const val KEY_DRAFT_LOADED = "draft_loaded"
+        private const val SAVE_INTERVAL_MS = 1_000L
 
         fun forDraft(submissionId: String) = NewReportFragment().apply {
             arguments = Bundle().apply {
                 putString(ARG_DRAFT_ID, submissionId)
             }
         }
-
     }
 
+    private val actionsMenu = NewReportActionsMenu()
     private lateinit var submissionId: String
     private var lastSaveAttemptAt = -1L
     private var draftLoaded = false
@@ -42,9 +41,11 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        submissionId =
-            savedInstanceState?.getString(KEY_SUBMISSION_ID) ?: arguments?.getString(ARG_DRAFT_ID)
+        // Keep the same ID when rotating, reopening, or retrying a submission.
+        submissionId = savedInstanceState?.getString(KEY_SUBMISSION_ID)
+            ?: arguments?.getString(ARG_DRAFT_ID)
                     ?: UUID.randomUUID().toString()
+
         lastSaveAttemptAt = savedInstanceState?.getLong(KEY_LAST_ATTEMPT, -1L) ?: -1L
         draftLoaded = savedInstanceState?.getBoolean(KEY_DRAFT_LOADED) ?: false
     }
@@ -56,26 +57,32 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
         outState.putBoolean(KEY_DRAFT_LOADED, draftLoaded)
     }
 
+    override fun onDestroyView() {
+        actionsMenu.dismiss()
+        super.onDestroyView()
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         val binding = FragmentNewReportBinding.bind(view)
+        val dialogs = NewReportDialogs(requireContext())
         val dao = ReportDatabaseProvide.reportsDatabase(requireContext()).reportDao()
-
         val scope = viewLifecycleOwner.lifecycleScope
+
         val fromDraft = arguments?.getString(ARG_DRAFT_ID) != null
         var ready = !fromDraft || (savedInstanceState != null && draftLoaded)
         var busy = false
 
-
         fun setBusy(value: Boolean) {
             busy = value
+            val editable = ready && !value
             binding.backButton.isEnabled = !value
-            binding.issueTitleInput.isEnabled = ready && !value
-            binding.locationInput.isEnabled = ready && !value
-            binding.descriptionInput.isEnabled = ready && !value
-            binding.saveReportButton.isEnabled = ready && !value
+            binding.issueTitleInput.isEnabled = editable
+            binding.locationInput.isEnabled = editable
+            binding.descriptionInput.isEnabled = editable
+            binding.saveReportButton.isEnabled = editable
+            binding.reportActionsButton.isEnabled = editable
         }
 
         fun back() {
@@ -90,6 +97,37 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
             timeStamp = System.currentTimeMillis()
         )
 
+        fun clearForm() {
+            binding.issueTitleInput.text?.clear()
+            binding.locationInput.text?.clear()
+            binding.descriptionInput.text?.clear()
+            binding.issueTitleLayout.error = null
+            binding.locationLayout.error = null
+            binding.descriptionLayout.error = null
+        }
+
+        fun deleteDraftAndExit() {
+            if (!fromDraft || busy) return
+            setBusy(true)
+
+            scope.launch {
+                try {
+                    dao.deleteDraft(submissionId)
+                    back()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e(TAG, "Could not delete draft", e)
+                    setBusy(false)
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.nr_delete_draft_failed,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+
         fun saveAndGoBack() {
             if (busy) return
             if (!ready) {
@@ -97,11 +135,30 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
                 return
             }
 
-            val report = snapshot()
-            val blank =
-                report.title.isBlank() && report.location.isBlank() && report.description.isBlank()
-            if (!fromDraft && blank) {
-                back()
+            val raw = snapshot()
+            val report = raw.copy(title = raw.title.trim())
+            val blank = report.title.isBlank() &&
+                    report.location.isBlank() &&
+                    report.description.isBlank()
+
+            // An empty new form needs no draft. Removing an existing one needs confirmation.
+            if (blank) {
+                if (fromDraft) {
+                    dialogs.confirmRemove(R.string.nr_remove_empty_draft_message) {
+                        deleteDraftAndExit()
+                    }
+                } else {
+                    back()
+                }
+                return
+            }
+
+            if (report.title.isBlank()) {
+                binding.issueTitleLayout.error = getString(R.string.nr_title_required)
+                dialogs.titleRequired(
+                    onAddTitle = { binding.issueTitleInput.requestFocus() },
+                    onLeave = { back() }
+                )
                 return
             }
 
@@ -113,30 +170,48 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Log.e("NewReport", "Could not save draft", e)
+                    Log.e(TAG, "Could not save draft", e)
                     setBusy(false)
-                    MaterialAlertDialogBuilder(requireContext()).setMessage(R.string.nr_draft_save_failed)
-                        .setPositiveButton(R.string.nr_draft_retry) { _, _ -> saveAndGoBack() }
-                        .setNegativeButton(R.string.nr_draft_leave) { _, _ -> back() }
-                        .setNeutralButton(R.string.nr_draft_stay, null).show()
+                    dialogs.saveFailed(
+                        onRetry = { saveAndGoBack() },
+                        onLeave = { back() }
+                    )
                 }
             }
         }
 
+        // Toolbar Back and Android Back follow the same draft rules.
         binding.backButton.setOnClickListener { saveAndGoBack() }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
             saveAndGoBack()
         }
 
-        // Photo picker
+        binding.reportActionsButton.setOnClickListener { anchor ->
+            if (!ready || busy) return@setOnClickListener
+
+            actionsMenu.show(
+                anchor = anchor,
+                fromDraft = fromDraft,
+                onClear = { clearForm() },
+                onDelete = {
+                    dialogs.confirmRemove(R.string.nr_delete_draft_confirm) {
+                        deleteDraftAndExit()
+                    }
+                }
+            )
+        }
+
         binding.addPhotoButton.isEnabled = false
         setBusy(false)
 
+        // Fetch an existing draft only when its form state has not already been restored.
         if (!ready) {
             setBusy(true)
             scope.launch {
                 try {
-                    val draft = dao.getDraft(submissionId)
+                    val draft = requireNotNull(dao.getDraft(submissionId)) {
+                        "Draft not found"
+                    }
                     binding.issueTitleInput.setText(draft.title)
                     binding.locationInput.setText(draft.location)
                     binding.descriptionInput.setText(draft.description)
@@ -146,7 +221,7 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Log.e("NewReport", "Could not load draft", e)
+                    Log.e(TAG, "Could not load draft", e)
                     setBusy(false)
                     Toast.makeText(
                         requireContext(),
@@ -159,6 +234,7 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
 
         binding.saveReportButton.setOnClickListener {
             if (!ready || busy) return@setOnClickListener
+
             val raw = snapshot()
             val report = raw.copy(
                 title = raw.title.trim(),
@@ -178,11 +254,13 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
             ) return@setOnClickListener
 
             val now = SystemClock.elapsedRealtime()
-            if (lastSaveAttemptAt >= 0L && now - lastSaveAttemptAt in 0L..999L) {
+            val sinceLastAttempt = now - lastSaveAttemptAt
+            if (lastSaveAttemptAt >= 0L && sinceLastAttempt in 0L until SAVE_INTERVAL_MS) {
                 return@setOnClickListener
             }
             lastSaveAttemptAt = now
 
+            // An existing draft becomes Pending without creating a second row.
             setBusy(true)
             scope.launch {
                 try {
@@ -191,9 +269,13 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Log.e("NewReport", "Could not submit report", e)
+                    Log.e(TAG, "Could not submit report", e)
                     setBusy(false)
-                    Toast.makeText(requireContext(), R.string.nr_save_failed, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.nr_save_failed,
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
