@@ -21,4 +21,6 @@
     <string name="mr_draft_count">Drafts: %1$d</string>
     <string name="mr_draft_untitled">Untitled report</string>
     <string name="mr_drafts_empty">No drafts yet</string>
+    <string name="mr_demo_work_message">Run this only on a test report. It will be marked synced locally when connected, but nothing will upload.</string>
+    <string name="mr_demo_work_queue">Queue demo sync</string>
 </resources>

@@ -18,7 +18,7 @@ interface ReportDao {
     @Query("SELECT * FROM reports ORDER BY id DESC")
     suspend fun getReportsOnce(): List<ReportEntity>
 
-    @Query("SELECT * FROM reports ORDER BY id DESC")
+    @Query("SELECT * FROM reports ORDER BY timeStamp DESC, id DESC")
     fun observeReports(): Flow<List<ReportEntity>>
 
 
@@ -44,6 +44,14 @@ interface ReportDao {
         timeStamp: Long,
         status: String
     ): Int
+
+
+    @Query("""
+        UPDATE reports
+        SET status = 'SYNCED'
+        WHERE id = :reportId AND status = 'PENDING'
+    """)
+    suspend fun markReportSynced(reportId: Long): Int
 
     @Transaction
     suspend fun saveDraft(report: ReportEntity) {

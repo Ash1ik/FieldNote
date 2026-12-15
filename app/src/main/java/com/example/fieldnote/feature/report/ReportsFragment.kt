@@ -22,6 +22,7 @@ import com.example.fieldnote.feature.report.data.local.ReportEntity
 import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.badge.BadgeUtils
 import com.google.android.material.badge.ExperimentalBadgeUtils
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import java.util.Date
 
@@ -120,7 +121,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             val recent = if (showingDrafts) {
                 drafts.sortedByDescending { it.timeStamp }
             } else {
-                submitted.filter { filter == null || it.status == filter }.take(5)
+                submitted.filter { filter == null || it.status == filter }
             }
             binding.reportsEmpty.text =
                 if (showingDrafts) getString(R.string.mr_drafts_empty) else defaultEmptyText
@@ -146,7 +147,20 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
                 if (showingDrafts) {
                     report.submissionId?.let { id ->
-                        row.setOnClickListener { openForm(NewReportFragment.forDraft(id)) }
+                        row.setOnClickListener {
+                            openForm(NewReportFragment.forDraft(id))
+                        }
+                    }
+                } else if (report.status == "PENDING") {
+                    row.setOnClickListener {
+                        MaterialAlertDialogBuilder(context)
+                            .setTitle(report.title)
+                            .setMessage(R.string.mr_demo_work_message)
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .setPositiveButton(R.string.mr_demo_work_queue) { _, _ ->
+                                DemoReportSyncWorker.enqueue(context, report.id)
+                            }
+                            .show()
                     }
                 }
 
