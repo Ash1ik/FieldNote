@@ -107,12 +107,34 @@
                     android:layout_weight="1" />
             </LinearLayout>
 
-            <TextView
-                style="@style/MyReportsText"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/fn_reports_space_16"
-                android:text="@string/mr_recent"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/MyReportsText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:text="@string/mr_recent"
+                    android:gravity="center_vertical"
+                    android:textSize="17sp"
+                    android:layout_weight="1"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/report_sync_icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/mr_sync_report"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:scaleType="center"
+                    app:srcCompat="@drawable/ic_sync"
+                    app:tint="@color/fn_text_secondary" />
+
+            </LinearLayout>
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
@@ -170,6 +192,7 @@
                 android:id="@+id/report_rows"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/fn_reports_space_16"
                 android:orientation="vertical" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

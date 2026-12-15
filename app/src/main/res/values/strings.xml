@@ -33,6 +33,11 @@
     <string name="filter_all">All</string>
     <string name="report_row_meta_format">%1$s / %2$s</string>
 
+    <string name="mr_cloud_loading">Loading synced reports…</string>
+    <string name="mr_cloud_empty">No synced reports yet.</string>
+    <string name="mr_cloud_sign_in">Sign in to see synced reports.</string>
+    <string name="mr_cloud_unavailable">Could not load synced reports. Check your connection and try again.</string>
+
     <!-- New report -->
     <string name="title_new_report">New report</string>
     <string name="new_report_subtitle">Log an issue as soon as you see it.</string>
@@ -58,4 +63,5 @@
     <string name="action_go_back">Go back</string>
     <string name="description_report_photo">Attached report photo</string>
     <string name="login_error_unavailable">Couldn’t sign in. Please try again.</string>
+    <string name="mr_sync_report">Sync report</string>
 </resources>
