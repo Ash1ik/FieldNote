@@ -7,6 +7,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.example.fieldnote.R
 import com.example.fieldnote.databinding.FragmentLoginBinding
+import com.example.fieldnote.feature.report.ReportsFragment
 
 class LoginFragment: Fragment(R.layout.fragment_login) {
 
@@ -24,6 +25,15 @@ class LoginFragment: Fragment(R.layout.fragment_login) {
         }
 
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
+
+            if (state.isSignedIn) {
+                parentFragmentManager.beginTransaction()
+                    .setReorderingAllowed(true)
+                    .replace(R.id.fragment_host, ReportsFragment())
+                    .commit()
+                return@observe
+            }
+
             binding.emailLayout.error = state.emailError?.let { getString(it) }
             binding.passwordLayout.error = state.passwordError?.let { getString(it) }
 
@@ -40,18 +50,12 @@ class LoginFragment: Fragment(R.layout.fragment_login) {
             binding.signInProgress.visibility =
                 if (state.isLoading) View.VISIBLE else View.GONE
 
-            val statusColor = if (state.isSignedIn) {
-                R.color.fn_success_text
-            } else {
-                R.color.fn_failed_text
-            }
+            val statusColor = R.color.fn_failed_text
             binding.loginStatus.text = state.message?.let { getString(it) }.orEmpty()
             binding.loginStatus.setTextColor(
                 ContextCompat.getColor(requireContext(), statusColor)
             )
-            binding.loginStatus.visibility =
-                if (state.message == null) View.GONE else View.VISIBLE
-
+            binding.loginStatus.visibility = if (state.message == null) View.GONE else View.VISIBLE
         }
 
     }

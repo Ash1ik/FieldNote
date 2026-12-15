@@ -6,11 +6,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fieldnote.R
 import com.example.fieldnote.feature.auth.data.FakeAuthRepository
+import com.parse.ParseException
+import com.parse.ParseUser
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class LoginViewModel: ViewModel() {
-
-    private val repository = FakeAuthRepository()
     private val _uiState = MutableLiveData(LoginUiState())
     val uiState: MutableLiveData<LoginUiState> = _uiState
 
@@ -42,12 +44,20 @@ class LoginViewModel: ViewModel() {
         _uiState.value = LoginUiState(isLoading = true)
 
         viewModelScope.launch {
-            val success = repository.signIn(email, password)
-            _uiState.value = LoginUiState(
-                isSignedIn = success,
-                message = if (success) R.string.login_success
-                else R.string.login_error_credentials,
-            )
+            try {
+                withContext(Dispatchers.IO) {
+                    ParseUser.logIn(email, password)
+                }
+                _uiState.value = LoginUiState(isSignedIn = true)
+            } catch (e: ParseException) {
+                _uiState.value = LoginUiState(
+                    message = if (e.code == ParseException.OBJECT_NOT_FOUND) {
+                        R.string.login_error_credentials
+                    } else {
+                        R.string.login_error_unavailable
+                    }
+                )
+            }
         }
     }
 

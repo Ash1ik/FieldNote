@@ -57,4 +57,5 @@
     <!-- Accessibility -->
     <string name="action_go_back">Go back</string>
     <string name="description_report_photo">Attached report photo</string>
+    <string name="login_error_unavailable">Couldn’t sign in. Please try again.</string>
 </resources>

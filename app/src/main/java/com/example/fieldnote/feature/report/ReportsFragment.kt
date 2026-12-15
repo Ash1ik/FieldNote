@@ -188,7 +188,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
             binding.newReportButton.setOnClickListener {
                 parentFragmentManager.beginTransaction()
-                    .setReorderingAllowed(true)
+                    .setReorderingAllowed(false)
                     .replace(R.id.fragment_host, NewReportFragment())
                     .addToBackStack("new_report")
                     .commit()

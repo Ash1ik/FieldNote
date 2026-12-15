@@ -8,6 +8,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.fieldnote.feature.auth.login.LoginFragment
 import com.example.fieldnote.feature.report.ReportsFragment
+import com.parse.ParseUser
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,10 +24,16 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        val firstScreen = if (!ParseUser.getCurrentUser()?.sessionToken.isNullOrBlank()) {
+            ReportsFragment()
+        } else {
+            LoginFragment()
+        }
+
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
                 .setReorderingAllowed(true)
-                .add(R.id.fragment_host, ReportsFragment())
+                .add(R.id.fragment_host, firstScreen)
                 .commit()
         }
     }
