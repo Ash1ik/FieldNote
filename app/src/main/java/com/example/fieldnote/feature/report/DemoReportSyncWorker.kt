@@ -14,6 +14,7 @@ import com.example.fieldnote.feature.report.data.local.ReportDatabaseProvide
 import com.parse.ParseACL
 import com.parse.ParseException
 import com.parse.ParseObject
+import com.parse.ParseQuery
 import com.parse.ParseUser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -34,28 +35,28 @@ class DemoReportSyncWorker(
         val submissionId = report.submissionId ?: return@withContext Result.failure()
         val user = ParseUser.getCurrentUser()
 
-        if (user == null) {
-            Log.w(TAG, "No Parse test session")
-            return@withContext Result.failure()
-        }
-
         try {
-            val remote = ParseObject("Report").apply {
+            val existing = ParseQuery.getQuery<ParseObject>("Report")
+                .whereEqualTo("submissionId", submissionId)
+                .setLimit(1)
+                .find()
+                .firstOrNull()
+
+            val savedReport = existing ?: ParseObject("Report").apply {
                 put("submissionId", submissionId)
                 put("title", report.title)
                 put("location", report.location)
                 put("description", report.description)
                 acl = ParseACL(user)
-            }
-            remote.save() // Wait for Parse to confirm.
-            val objectId = remote.objectId ?: return@withContext Result.failure()
+            }.also { it.save() }
 
-            val changed = dao.markReportSynced(reportId)
-            Log.d(TAG, "Uploaded report $reportId as $objectId; updated rows: $changed")
+            val objectId = savedReport.objectId ?: return@withContext Result.failure()
+            dao.markReportSynced(reportId)
+            Log.d("FieldNoteSync", "Report $reportId confirmed in Parse: $objectId")
             Result.success()
         } catch (e: ParseException) {
-            Log.w(TAG, "Parse upload not confirmed; code=${e.code}")
-            Result.failure() // Keep the local report PENDING.
+            Log.w("FieldNoteSync", "Parse did not confirm the report. Code: ${e.code}")
+            Result.failure()
         }
     }
 
