@@ -51,8 +51,7 @@ class DemoReportSyncWorker(
             }.also { it.save() }
 
             val objectId = savedReport.objectId ?: return@withContext Result.failure()
-            dao.deletePendingReport(reportId)
-            Log.d("FieldNoteSync", "Report $reportId confirmed in Parse and deleted from Room: $objectId")
+            Log.d("FieldNoteSync", "Report $reportId confirmed in Parse: $objectId")
             Result.success()
         } catch (e: ParseException) {
             Log.w("FieldNoteSync", "Parse did not confirm the report. Code: ${e.code}")

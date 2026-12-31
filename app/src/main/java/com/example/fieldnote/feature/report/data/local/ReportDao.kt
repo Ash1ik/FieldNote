@@ -48,9 +48,9 @@ interface ReportDao {
 
     @Query("""
         DELETE FROM reports
-        WHERE id = :reportId AND status = 'PENDING'
+        WHERE status = 'PENDING' AND submissionId IN (:submissionIds)
     """)
-    suspend fun deletePendingReport(reportId: Long): Int
+    suspend fun deletePendingBySubmissionIds(submissionIds: List<String>): Int
 
     @Query("SELECT * FROM reports WHERE id = :reportId AND status = 'PENDING' LIMIT 1")
     suspend fun getPendingReport(reportId: Long): ReportEntity?

@@ -199,16 +199,32 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     combine(dao.observeReports(), reportViewModel.uiState) { localReports, remoteState ->
-                        val nonSyncedLocal = localReports.filter { it.status != "SYNCED" }
                         val syncedRemote = remoteState.reports.filter { it.status == "SYNCED" }
+                        val syncedIds = syncedRemote.asSequence()
+                            .mapNotNull { it.submissionId }
+                            .toSet()
+
+                        // Any local PENDING row already returned by Parse can be deleted safely
+                        // after the UI switches that card to SYNCED (zero flicker).
+                        val confirmedPendingIds = localReports.asSequence()
+                            .filter { it.status == "PENDING" && it.submissionId in syncedIds }
+                            .mapNotNull { it.submissionId }
+                            .toList()
+
+                        val nonSyncedLocal = localReports.filter {
+                            it.status != "SYNCED" && (it.submissionId == null || it.submissionId !in syncedIds)
+                        }
                         val merged = (nonSyncedLocal + syncedRemote).sortedWith(
                             compareByDescending<ReportEntity> { it.timeStamp }
-                                .thenByDescending { it.id }
+                                .thenByDescending { it.id },
                         )
-                        remoteState.isLoading to merged
-                    }.collect { (loading, reports) ->
+                        Triple(remoteState.isLoading, merged, confirmedPendingIds)
+                    }.collect { (loading, reports, confirmedPendingIds) ->
                         isRemoteLoading = loading
                         render(reports)
+                        if (confirmedPendingIds.isNotEmpty()) {
+                            dao.deletePendingBySubmissionIds(confirmedPendingIds)
+                        }
                     }
                 }
 
