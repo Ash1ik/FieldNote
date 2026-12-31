@@ -8,7 +8,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [ReportEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class FieldNoteDatabase : RoomDatabase() {
@@ -36,5 +36,11 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         db.execSQL(
             "CREATE UNIQUE INDEX index_reports_submissionId ON reports(submissionId)"
         )
+    }
+}
+
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE reports ADD COLUMN photoPaths TEXT NOT NULL DEFAULT ''")
     }
 }

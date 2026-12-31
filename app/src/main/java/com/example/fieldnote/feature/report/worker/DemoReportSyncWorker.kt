@@ -13,11 +13,13 @@ import androidx.work.workDataOf
 import com.example.fieldnote.feature.report.data.local.ReportDatabaseProvide
 import com.parse.ParseACL
 import com.parse.ParseException
+import com.parse.ParseFile
 import com.parse.ParseObject
 import com.parse.ParseQuery
 import com.parse.ParseUser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
 class DemoReportSyncWorker(
     context: Context,
@@ -47,6 +49,16 @@ class DemoReportSyncWorker(
                 put("title", report.title)
                 put("location", report.location)
                 put("description", report.description)
+
+                val paths = report.photoPaths.split(",").filter { it.isNotBlank() }
+                paths.forEachIndexed { index, path ->
+                    val file = File(path)
+                    if (file.exists()) {
+                        val parseFile = ParseFile(file.name, file.readBytes())
+                        put("photo${index + 1}", parseFile)
+                    }
+                }
+
                 acl = ParseACL(user)
             }.also { it.save() }
 

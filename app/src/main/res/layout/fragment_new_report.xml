@@ -160,6 +160,15 @@
                 app:strokeColor="@color/fn_border"
                 app:strokeWidth="@dimen/fn_nr_photo_stroke" />
 
+            <LinearLayout
+                android:id="@+id/photo_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/fn_reports_space_8"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
             <TextView
                 style="@style/MyReportsText"
                 android:layout_marginTop="@dimen/fn_nr_gap_large"

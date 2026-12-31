@@ -1,20 +1,41 @@
 package com.example.fieldnote.feature.report.ui.newreport
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
+import android.view.Gravity
+import android.view.ViewGroup
 import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.addCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.fieldnote.R
 import com.example.fieldnote.databinding.FragmentNewReportBinding
 import com.example.fieldnote.feature.report.data.local.ReportDatabaseProvide
 import com.example.fieldnote.feature.report.data.local.ReportEntity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.File
 import java.util.UUID
+import kotlin.math.max
 
 class NewReportFragment : Fragment(R.layout.fragment_new_report) {
 
@@ -37,6 +58,54 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
     private lateinit var submissionId: String
     private var lastSaveAttemptAt = -1L
     private var draftLoaded = false
+
+    private val photoPaths = mutableListOf<String>()
+    private var tempCameraUri: Uri? = null
+
+    private val galleryLauncher = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
+        if (uris.isNotEmpty()) {
+            val allowedCount = 3 - photoPaths.size
+            if (allowedCount <= 0) {
+                Toast.makeText(requireContext(), R.string.nr_max_photos_error, Toast.LENGTH_SHORT).show()
+                return@registerForActivityResult
+            }
+            val urisToProcess = uris.take(allowedCount)
+            if (uris.size > allowedCount) {
+                Toast.makeText(requireContext(), R.string.nr_max_photos_error, Toast.LENGTH_SHORT).show()
+            }
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    val compressedPaths = withContext(Dispatchers.IO) {
+                        urisToProcess.mapNotNull { uri ->
+                            try {
+                                val bytes = compressImage(requireContext(), uri)
+                                val outFile = File(requireContext().cacheDir, "report_photo_${System.currentTimeMillis()}_${UUID.randomUUID()}.jpg")
+                                outFile.writeBytes(bytes)
+                                outFile.absolutePath
+                            } catch (_: Exception) {
+                                null
+                            }
+                        }
+                    }
+                    if (compressedPaths.isNotEmpty()) {
+                        photoPaths.addAll(compressedPaths)
+                        renderThumbnails()
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error processing images", e)
+                    Toast.makeText(requireContext(), R.string.nr_photo_compression_error, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private val cameraLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+        if (success) {
+            tempCameraUri?.let { uri ->
+                handleSelectedImageUri(uri)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +131,149 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
         super.onDestroyView()
     }
 
+    private fun handleSelectedImageUri(uri: Uri) {
+        if (photoPaths.size >= 3) {
+            Toast.makeText(requireContext(), R.string.nr_max_photos_error, Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val compressedBytes = withContext(Dispatchers.IO) {
+                    compressImage(requireContext(), uri)
+                }
+                val outFile = File(requireContext().cacheDir, "report_photo_${System.currentTimeMillis()}.jpg")
+                withContext(Dispatchers.IO) {
+                    outFile.writeBytes(compressedBytes)
+                }
+                photoPaths.add(outFile.absolutePath)
+                renderThumbnails()
+            } catch (e: Exception) {
+                Log.e(TAG, "Error processing image", e)
+                Toast.makeText(requireContext(), R.string.nr_photo_compression_error, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private suspend fun compressImage(context: android.content.Context, uri: Uri, maxSide: Int = 1280): ByteArray =
+        withContext(Dispatchers.IO) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val source = ImageDecoder.createSource(context.contentResolver, uri)
+                val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                    val scale = maxSide.toFloat() / max(info.size.width, info.size.height)
+                    if (scale < 1f) {
+                        decoder.setTargetSize(
+                            (info.size.width * scale).toInt(),
+                            (info.size.height * scale).toInt()
+                        )
+                    }
+                }
+                ByteArrayOutputStream().use { out ->
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 80, out)
+                    bitmap.recycle()
+                    out.toByteArray()
+                }
+            } else {
+                val inputStream = context.contentResolver.openInputStream(uri)
+                val options = BitmapFactory.Options().apply {
+                    inJustDecodeBounds = true
+                }
+                BitmapFactory.decodeStream(inputStream, null, options)
+                inputStream?.close()
+
+                val width = options.outWidth
+                val height = options.outHeight
+                var inSampleSize = 1
+                if (width > maxSide || height > maxSide) {
+                    val halfWidth = width / 2
+                    val halfHeight = height / 2
+                    while ((halfWidth / inSampleSize) >= maxSide && (halfHeight / inSampleSize) >= maxSide) {
+                        inSampleSize *= 2
+                    }
+                }
+
+                val decodeOptions = BitmapFactory.Options().apply {
+                    this.inSampleSize = inSampleSize
+                }
+                val input2 = context.contentResolver.openInputStream(uri)
+                val bitmap = BitmapFactory.decodeStream(input2, null, decodeOptions)
+                input2?.close()
+
+                val finalBitmap = if (bitmap != null && (bitmap.width > maxSide || bitmap.height > maxSide)) {
+                    val scale = maxSide.toFloat() / max(bitmap.width, bitmap.height)
+                    Bitmap.createScaledBitmap(
+                        bitmap,
+                        (bitmap.width * scale).toInt(),
+                        (bitmap.height * scale).toInt(),
+                        true
+                    ).also { if (it !== bitmap) bitmap.recycle() }
+                } else {
+                    bitmap
+                }
+
+                ByteArrayOutputStream().use { out ->
+                    finalBitmap?.compress(Bitmap.CompressFormat.JPEG, 80, out)
+                    finalBitmap?.recycle()
+                    out.toByteArray()
+                }
+            }
+        }
+
+    private fun renderThumbnails() {
+        val view = view ?: return
+        val binding = FragmentNewReportBinding.bind(view)
+        binding.photoContainer.removeAllViews()
+        binding.photoContainer.isVisible = photoPaths.isNotEmpty()
+
+        val context = requireContext()
+        val dp8 = resources.getDimensionPixelSize(R.dimen.fn_reports_space_8)
+        val size = resources.getDimensionPixelSize(R.dimen.fn_nr_field_min_height) * 2
+
+        photoPaths.forEach { path ->
+            val thumbnailLayout = FrameLayout(context).apply {
+                layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                    marginEnd = dp8
+                }
+            }
+
+            val imageView = ImageView(context).apply {
+                layoutParams = FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                try {
+                    val bitmap = BitmapFactory.decodeFile(path)
+                    setImageBitmap(bitmap)
+                } catch (_: Exception) {
+                    setImageResource(R.drawable.ic_clear)
+                }
+            }
+
+            val removeButton = ImageButton(context).apply {
+                layoutParams = FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    gravity = Gravity.TOP or Gravity.END
+                }
+                setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
+                background = ContextCompat.getDrawable(context, android.R.drawable.screen_background_dark_transparent)
+                setOnClickListener {
+                    photoPaths.remove(path)
+                    try {
+                        File(path).delete()
+                    } catch (_: Exception) {}
+                    renderThumbnails()
+                }
+            }
+
+            thumbnailLayout.addView(imageView)
+            thumbnailLayout.addView(removeButton)
+            binding.photoContainer.addView(thumbnailLayout)
+        }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -83,6 +295,7 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
             binding.descriptionInput.isEnabled = editable
             binding.saveReportButton.isEnabled = editable
             binding.reportActionsButton.isEnabled = editable
+            binding.addPhotoButton.isEnabled = editable
         }
 
         fun back() {
@@ -94,7 +307,8 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
             location = binding.locationInput.text?.toString().orEmpty(),
             description = binding.descriptionInput.text?.toString().orEmpty(),
             submissionId = submissionId,
-            timeStamp = System.currentTimeMillis()
+            timeStamp = System.currentTimeMillis(),
+            photoPaths = photoPaths.joinToString(",")
         )
 
         fun clearForm() {
@@ -104,6 +318,8 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
             binding.issueTitleLayout.error = null
             binding.locationLayout.error = null
             binding.descriptionLayout.error = null
+            photoPaths.clear()
+            renderThumbnails()
         }
 
         fun deleteDraftAndExit() {
@@ -139,7 +355,8 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
             val report = raw.copy(title = raw.title.trim())
             val blank = report.title.isBlank() &&
                     report.location.isBlank() &&
-                    report.description.isBlank()
+                    report.description.isBlank() &&
+                    report.photoPaths.isBlank()
 
             // An empty new form needs no draft. Removing an existing one needs confirmation.
             if (blank) {
@@ -201,7 +418,37 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
             )
         }
 
-        binding.addPhotoButton.isEnabled = false
+        binding.addPhotoButton.setOnClickListener {
+            if (photoPaths.size >= 3) {
+                Toast.makeText(requireContext(), R.string.nr_max_photos_error, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val options = arrayOf(
+                getString(R.string.nr_camera),
+                getString(R.string.nr_gallery)
+            )
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.nr_photo_source_title)
+                .setItems(options) { _, which ->
+                    when (which) {
+                        0 -> {
+                            val photoFile = File(requireContext().cacheDir, "camera_${System.currentTimeMillis()}.jpg")
+                            tempCameraUri = FileProvider.getUriForFile(
+                                requireContext(),
+                                "${requireContext().packageName}.fileprovider",
+                                photoFile
+                            )
+                            tempCameraUri?.let { cameraLauncher.launch(it) }
+                        }
+                        1 -> {
+                            galleryLauncher.launch("image/*")
+                        }
+                    }
+                }
+                .show()
+        }
+
         setBusy(false)
 
         // Fetch an existing draft only when its form state has not already been restored.
@@ -215,6 +462,11 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
                     binding.issueTitleInput.setText(draft.title)
                     binding.locationInput.setText(draft.location)
                     binding.descriptionInput.setText(draft.description)
+                    if (draft.photoPaths.isNotBlank()) {
+                        photoPaths.clear()
+                        photoPaths.addAll(draft.photoPaths.split(",").filter { it.isNotBlank() })
+                        renderThumbnails()
+                    }
                     draftLoaded = true
                     ready = true
                     setBusy(false)

@@ -26,4 +26,9 @@
     <string name="mr_nothing_to_sync">No pending reports to sync</string>
     <string name="mr_load_failed">Couldn\'t load synced reports. Tap sync to retry.</string>
     <string name="mr_session_expired">Session expired. Please sign in again.</string>
+    <string name="nr_photo_source_title">Add Photo</string>
+    <string name="nr_camera">Take Photo</string>
+    <string name="nr_gallery">Choose from Gallery</string>
+    <string name="nr_max_photos_error">Maximum 3 photos allowed</string>
+    <string name="nr_photo_compression_error">Could not process image</string>
 </resources>

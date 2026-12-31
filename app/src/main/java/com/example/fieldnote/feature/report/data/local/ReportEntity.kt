@@ -19,5 +19,7 @@ data class ReportEntity(
     val location: String = "",
     @ColumnInfo(defaultValue = "''")
     val description: String = "",
-    val submissionId: String? = null
+    val submissionId: String? = null,
+    @ColumnInfo(defaultValue = "''")
+    val photoPaths: String = ""
 )
