@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -26,6 +27,7 @@ class ReportViewModel : ViewModel() {
     fun fetchReports(force: Boolean = false) {
         if (isFetching || (!force && hasFetchedThisSession)) return
         isFetching = true
+        _uiState.update { it.copy(isLoading = true) }
 
         viewModelScope.launch {
             try {
@@ -42,12 +44,17 @@ class ReportViewModel : ViewModel() {
                 hasFetchedThisSession = true
                 _uiState.value = ReportUiState(
                     total = reports.size,
-                    reports = reports
+                    reports = reports,
+                    isLoading = false,
                 )
             } catch (e: ParseException) {
                 Log.e("Back4App", "Error fetching reports: ${e.message}")
+                _uiState.update { it.copy(isLoading = false) }
             } finally {
                 isFetching = false
+                if (_uiState.value.isLoading) {
+                    _uiState.update { it.copy(isLoading = false) }
+                }
             }
         }
     }

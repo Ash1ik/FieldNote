@@ -182,6 +182,15 @@
             </HorizontalScrollView>
         </LinearLayout>
 
+        <com.example.fieldnote.feature.report.ReportsShimmerView
+            android:id="@+id/reports_shimmer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/fn_reports_space_16"
+            android:layout_weight="1"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
         <TextView
             android:id="@+id/reports_empty"
             style="@style/MyReportsText"

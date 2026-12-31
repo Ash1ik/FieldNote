@@ -87,6 +87,10 @@ class DemoReportSyncWorker(
             )
         }
 
+        fun enqueueAll(context: Context, reportIds: List<Long>) {
+            reportIds.forEach { reportId -> enqueue(context, reportId) }
+        }
+
 
     }
 

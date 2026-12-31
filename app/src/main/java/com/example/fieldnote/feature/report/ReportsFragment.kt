@@ -1,9 +1,13 @@
 package com.example.fieldnote.feature.report
 
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
+import android.view.animation.LinearInterpolator
 import android.widget.TextView
+import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
 import androidx.core.view.doOnLayout
@@ -83,6 +87,36 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
         val dao = ReportDatabaseProvide.reportsDatabase(context).reportDao()
         var latestReports = emptyList<ReportEntity>()
+        var isRemoteLoading = reportViewModel.uiState.value.isLoading
+
+        val syncAnimator = ObjectAnimator.ofFloat(binding.reportSyncIcon, View.ROTATION, 0f, 360f).apply {
+            duration = 1000L
+            interpolator = LinearInterpolator()
+            repeatCount = ValueAnimator.INFINITE
+        }
+
+        fun setSyncing(syncing: Boolean) {
+            binding.reportSyncIcon.isEnabled = !syncing
+            if (syncing) {
+                if (!syncAnimator.isRunning) syncAnimator.start()
+            } else {
+                if (syncAnimator.isRunning) syncAnimator.cancel()
+                binding.reportSyncIcon.rotation = 0f
+            }
+        }
+
+        binding.reportSyncIcon.setOnClickListener {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val pendingIds = dao.getPendingReportIds()
+                if (pendingIds.isNotEmpty()) {
+                    setSyncing(true)
+                    DemoReportSyncWorker.enqueueAll(context, pendingIds)
+                } else {
+                    Toast.makeText(context, R.string.mr_nothing_to_sync, Toast.LENGTH_SHORT).show()
+                    reportViewModel.fetchReports(force = true)
+                }
+            }
+        }
 
         fun color(id: Int) = ContextCompat.getColor(context,id)
 
@@ -145,8 +179,11 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             binding.reportsEmpty.text =
                 if (showingDrafts) getString(R.string.mr_drafts_empty) else defaultEmptyText
 
-            binding.reportsEmpty.isVisible = recent.isEmpty()
-            binding.reportRows.isVisible = recent.isNotEmpty()
+            val showShimmer =
+                isRemoteLoading && !showingDrafts && (filter == null || filter == "SYNCED") && recent.isEmpty()
+            binding.reportsShimmer.isVisible = showShimmer
+            binding.reportsEmpty.isVisible = !showShimmer && recent.isEmpty()
+            binding.reportRows.isVisible = !showShimmer && recent.isNotEmpty()
             reportsAdapter.submitList(recent)
         }
 
@@ -155,6 +192,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
         }
 
         var initializedSyncObserver = false
+        var pendingRefresh = false
         val seenSucceededIds = mutableSetOf<UUID>()
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -163,29 +201,48 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                     combine(dao.observeReports(), reportViewModel.uiState) { localReports, remoteState ->
                         val nonSyncedLocal = localReports.filter { it.status != "SYNCED" }
                         val syncedRemote = remoteState.reports.filter { it.status == "SYNCED" }
-                        (nonSyncedLocal + syncedRemote).sortedWith(
+                        val merged = (nonSyncedLocal + syncedRemote).sortedWith(
                             compareByDescending<ReportEntity> { it.timeStamp }
                                 .thenByDescending { it.id }
                         )
-                    }.collect { reports -> render(reports) }
+                        remoteState.isLoading to merged
+                    }.collect { (loading, reports) ->
+                        isRemoteLoading = loading
+                        render(reports)
+                    }
                 }
 
                 launch {
-                    WorkManager.getInstance(context)
-                        .getWorkInfosByTagFlow(DemoReportSyncWorker.WORK_TAG)
-                        .collect { workInfos ->
-                            val succeededIds = workInfos
-                                .filter { it.state == WorkInfo.State.SUCCEEDED }
-                                .map { it.id }
-                                .toSet()
+                    try {
+                        WorkManager.getInstance(context)
+                            .getWorkInfosByTagFlow(DemoReportSyncWorker.WORK_TAG)
+                            .collect { workInfos ->
+                                val hasActiveWork = workInfos.any { !it.state.isFinished }
+                                val succeededIds = workInfos
+                                    .asSequence()
+                                    .filter { it.state == WorkInfo.State.SUCCEEDED }
+                                    .map { it.id }
+                                    .toSet()
 
-                            if (!initializedSyncObserver) {
-                                seenSucceededIds.addAll(succeededIds)
-                                initializedSyncObserver = true
-                            } else if (seenSucceededIds.addAll(succeededIds)) {
-                                reportViewModel.fetchReports(force = true)
+                                setSyncing(hasActiveWork)
+
+                                if (!initializedSyncObserver) {
+                                    seenSucceededIds.addAll(succeededIds)
+                                    initializedSyncObserver = true
+                                } else {
+                                    if (seenSucceededIds.addAll(succeededIds)) {
+                                        pendingRefresh = true
+                                    }
+                                    // Refresh Parse once after the entire batch finishes.
+                                    if (!hasActiveWork && pendingRefresh) {
+                                        pendingRefresh = false
+                                        reportViewModel.fetchReports(force = true)
+                                    }
+                                }
                             }
-                        }
+                    } finally {
+                        setSyncing(false)
+                    }
                 }
             }
         }

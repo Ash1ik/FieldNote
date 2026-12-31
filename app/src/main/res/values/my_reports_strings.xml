@@ -23,4 +23,5 @@
     <string name="mr_drafts_empty">No drafts yet</string>
     <string name="mr_demo_work_message">Run this only on a test report. It will be marked synced locally when connected, but nothing will upload.</string>
     <string name="mr_demo_work_queue">Queue demo sync</string>
+    <string name="mr_nothing_to_sync">No pending reports to sync</string>
 </resources>

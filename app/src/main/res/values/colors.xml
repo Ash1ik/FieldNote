@@ -33,4 +33,8 @@
 
     <color name="fn_selection_highlight">#336A6915</color>
     <color name="fn_status_bar">#1B1A1F</color>
+
+    <!-- Shimmer loading placeholders -->
+    <color name="fn_shimmer_base">#E4ECE7</color>
+    <color name="fn_shimmer_highlight">#F4F7F5</color>
 </resources>

@@ -55,6 +55,9 @@ interface ReportDao {
     @Query("SELECT * FROM reports WHERE id = :reportId AND status = 'PENDING' LIMIT 1")
     suspend fun getPendingReport(reportId: Long): ReportEntity?
 
+    @Query("SELECT id FROM reports WHERE status = 'PENDING'")
+    suspend fun getPendingReportIds(): List<Long>
+
     @Transaction
     suspend fun saveDraft(report: ReportEntity) {
         require(report.title.isNotBlank()) { "Draft title is required" }
