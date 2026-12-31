@@ -36,6 +36,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
 import kotlin.math.max
+import androidx.core.graphics.scale
 
 class NewReportFragment : Fragment(R.layout.fragment_new_report) {
 
@@ -201,12 +202,7 @@ class NewReportFragment : Fragment(R.layout.fragment_new_report) {
 
                 val finalBitmap = if (bitmap != null && (bitmap.width > maxSide || bitmap.height > maxSide)) {
                     val scale = maxSide.toFloat() / max(bitmap.width, bitmap.height)
-                    Bitmap.createScaledBitmap(
-                        bitmap,
-                        (bitmap.width * scale).toInt(),
-                        (bitmap.height * scale).toInt(),
-                        true
-                    ).also { if (it !== bitmap) bitmap.recycle() }
+                    bitmap.scale((bitmap.width * scale).toInt(), (bitmap.height * scale).toInt()).also { if (it !== bitmap) bitmap.recycle() }
                 } else {
                     bitmap
                 }
