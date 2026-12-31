@@ -22,6 +22,24 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * ReportViewModel handles state management, business logic, and backend data fetching for reports.
+ *
+ * ## Data Flow & Architecture:
+ * 1. **State Flow (`uiState`)**:
+ *    - Exposes immutable `StateFlow<ReportUiState>` to the UI ([ReportsFragment]).
+ *    - Tracks loading states, offline status (`isOffline`), error messages (`errorRes`), and session expiration.
+ * 2. **Internet Availability & Optimization**:
+ *    - Before making any Parse backend query, `isNetworkAvailable()` checks for active internet connection.
+ *    - If offline, it sets `isOffline = true` immediately without making redundant backend calls.
+ * 3. **Automatic Online Recovery**:
+ *    - Registers a `ConnectivityManager.NetworkCallback` during initialization.
+ *    - When the device regains connectivity (`onAvailable`), it automatically triggers `fetchReports(force = true)`
+ *      if the app was previously offline or in an error state.
+ * 4. **Backend Fetching (`fetchReports`)**:
+ *    - Queries Parse backend (`Report` object) on Dispatchers.IO.
+ *    - Handles specific exception codes (`ParseException.CONNECTION_FAILED`, `ParseException.INVALID_SESSION_TOKEN`).
+ */
 class ReportViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(ReportUiState())
@@ -31,6 +49,10 @@ class ReportViewModel(application: Application) : AndroidViewModel(application) 
     private var hasFetchedThisSession = false
 
     private val connectivityManager = application.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+
+    /**
+     * Network callback to detect when the device comes back online and auto-fetch reports.
+     */
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             super.onAvailable(network)
@@ -42,6 +64,7 @@ class ReportViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     init {
+        // Register network callback to monitor connectivity changes.
         try {
             val request = NetworkRequest.Builder()
                 .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
@@ -54,6 +77,7 @@ class ReportViewModel(application: Application) : AndroidViewModel(application) 
 
     override fun onCleared() {
         super.onCleared()
+        // Unregister network callback to avoid memory leaks.
         try {
             connectivityManager.unregisterNetworkCallback(networkCallback)
         } catch (e: Exception) {
@@ -61,16 +85,24 @@ class ReportViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /**
+     * Checks whether the device currently has active internet connectivity.
+     */
     private fun isNetworkAvailable(): Boolean {
         val network = connectivityManager.activeNetwork ?: return false
         val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
         return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
-    // Fetches SYNCED reports directly from Parse on IO (not persisted in Room).
+    /**
+     * Fetches SYNCED reports directly from Parse on IO (not persisted in Room).
+     *
+     * @param force If true, bypasses session cache and forces a fresh network fetch.
+     */
     fun fetchReports(force: Boolean = false) {
         if (isFetching || (!force && hasFetchedThisSession)) return
 
+        // Prevent redundant backend calls if offline.
         if (!isNetworkAvailable()) {
             _uiState.update { current ->
                 current.copy(
@@ -139,12 +171,18 @@ class ReportViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /**
+     * Resets ViewModel state upon sign out.
+     */
     fun resetForSignOut() {
         isFetching = false
         hasFetchedThisSession = false
         _uiState.value = ReportUiState()
     }
 
+    /**
+     * Extension helper mapping ParseObject to ReportEntity.
+     */
     private fun ParseObject.toReportEntity(): ReportEntity = ReportEntity(
         title = getString("title") ?: "No Title",
         status = "SYNCED",

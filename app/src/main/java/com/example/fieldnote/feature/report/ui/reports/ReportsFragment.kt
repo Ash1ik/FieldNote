@@ -38,7 +38,23 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import androidx.fragment.app.FragmentManager
 
-
+/**
+ * ReportsFragment acts as the primary View layer in MVVM for displaying, filtering,
+ * and managing reports (Drafts, Pending, Synced, Failed).
+ *
+ * ## Data Flow & Architecture:
+ * 1. **Local & Remote State Combination**:
+ *    - Uses [ReportViewModel] to fetch remote synced reports from Parse.
+ *    - Combines local database flow (`dao.observeReports()`) with remote UI state (`reportViewModel.uiState`)
+ *      using Kotlin Flows (`combine`).
+ *    - Merges local non-synced reports (Drafts, Pending) with remote Synced reports cleanly without UI flicker.
+ * 2. **Offline & Error Handling**:
+ *    - Binds offline status (`remoteState.isOffline`) to show/hide the offline banner and halts invalid sync attempts.
+ *    - Preserves existing reports on network failure so that failed refreshes never wipe the screen.
+ * 3. **Background Sync Observation**:
+ *    - Observes WorkManager status (`DemoReportSyncWorker`) to animate the sync icon during active sync jobs
+ *      and trigger automatic remote refresh upon completion.
+ */
 class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
     @OptIn(ExperimentalBadgeUtils::class)
@@ -48,8 +64,10 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
         val binding = FragmentReportsBinding.bind(view)
         val context = requireContext()
 
+        // Obtain shared ReportViewModel instance scoped to the activity.
         val reportViewModel = ViewModelProvider(requireActivity())[ReportViewModel::class.java]
 
+        // Setup draft badge on chip.
         val draftBadge = BadgeDrawable.create(context).apply {
             setTextAppearance(R.style.FieldNoteDraftBadgeText)
             backgroundColor = ContextCompat.getColor(context, R.color.fn_drafts_badge_bg)
@@ -66,6 +84,9 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
         val defaultEmptyText = binding.reportsEmpty.text
 
+        /**
+         * Helper function to navigate to [NewReportFragment] (form entry).
+         */
         fun openForm(form: NewReportFragment) {
             parentFragmentManager.beginTransaction()
                 .setReorderingAllowed(true)
@@ -76,6 +97,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
         binding.newReportButton.setOnClickListener { openForm(NewReportFragment()) }
 
+        // Setup RecyclerView adapter with callbacks for drafts and pending reports.
         val reportsAdapter = ReportsAdapter(
             onDraftClick = { submissionId -> openForm(NewReportFragment.forDraft(submissionId)) },
             onPendingClick = { report ->
@@ -96,12 +118,16 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
         var latestReports = emptyList<ReportEntity>()
         var latestRemoteState = reportViewModel.uiState.value
 
+        // Setup sync icon rotation animator.
         val syncAnimator = ObjectAnimator.ofFloat(binding.reportSyncIcon, View.ROTATION, 0f, 360f).apply {
             duration = 1000L
             interpolator = LinearInterpolator()
             repeatCount = ValueAnimator.INFINITE
         }
 
+        /**
+         * Controls sync icon spinning animation and click enablement.
+         */
         fun setSyncing(syncing: Boolean) {
             binding.reportSyncIcon.isEnabled = !syncing
             if (syncing) {
@@ -112,6 +138,12 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             }
         }
 
+        /**
+         * Manual sync button click handler:
+         * - If offline, blocks sync and displays "Device is offline" toast every time.
+         * - If pending reports exist, queues WorkManager sync.
+         * - Otherwise, forces a remote fetch via [ReportViewModel].
+         */
         binding.reportSyncIcon.setOnClickListener {
             viewLifecycleOwner.lifecycleScope.launch {
                 if (latestRemoteState.isOffline) {
@@ -149,6 +181,9 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             statAnimators.clear()
         }
 
+        /**
+         * Animates statistics counter changes smoothly.
+         */
         fun showStat(titleID: Int, count: Int, label: Int) {
             val title = view.findViewById<View>(titleID)
             val valueView = title.findViewById<TextView>(R.id.stat_value)
@@ -175,6 +210,10 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             }
         }
 
+        /**
+         * Renders the UI state: updates statistics, category filter chips, offline banner,
+         * empty state messages, shimmer loading indicators, and report rows list.
+         */
         fun render(reports: List<ReportEntity>) {
             latestReports = reports
 
@@ -251,8 +290,13 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
         var pendingRefresh = false
         val seenSucceededIds = mutableSetOf<UUID>()
 
+        /**
+         * Lifecycle-aware coroutine collecting local Room reports and remote ViewModel state flow,
+     * as well as WorkManager background sync work progress.
+         */
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // Data Flow 1: Combine local Room DB reports observation with ViewModel remote state flow
                 launch {
                     combine(dao.observeReports(), reportViewModel.uiState) { localReports, remoteState ->
                         val syncedRemote = remoteState.reports.filter { it.status == "SYNCED" }
@@ -276,6 +320,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                         )
                         Triple(remoteState, merged, confirmedPendingIds)
                     }.collect { (remoteState, reports, confirmedPendingIds) ->
+                        // Handle session expiration: sign out and navigate back to LoginFragment
                         if (remoteState.sessionExpired) {
                             Toast.makeText(context, R.string.mr_session_expired, Toast.LENGTH_SHORT).show()
                             reportViewModel.resetForSignOut()
@@ -294,9 +339,12 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                         val wasOffline = latestRemoteState.isOffline
                         latestRemoteState = remoteState
                         render(reports)
+
+                        // Stop sync rotation immediately if offline or error state occurs
                         if (remoteState.isOffline || remoteState.errorRes != null) {
                             setSyncing(false)
                         }
+                        // Show toast message when device transitions to offline state
                         if (remoteState.isOffline && !wasOffline) {
                             Toast.makeText(context, "Device is offline", Toast.LENGTH_SHORT).show()
                         }
@@ -306,6 +354,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                     }
                 }
 
+                // Data Flow 2: Observe WorkManager sync task progress
                 launch {
                     try {
                         WorkManager.getInstance(context)
