@@ -1,8 +1,15 @@
 package com.example.fieldnote.feature.report
 
+import android.app.Application
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.util.Log
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.fieldnote.R
 import com.example.fieldnote.feature.report.data.local.ReportEntity
 import com.parse.ParseException
 import com.parse.ParseObject
@@ -15,7 +22,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class ReportViewModel : ViewModel() {
+class ReportViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(ReportUiState())
     val uiState: StateFlow<ReportUiState> = _uiState.asStateFlow()
@@ -23,11 +30,67 @@ class ReportViewModel : ViewModel() {
     private var isFetching = false
     private var hasFetchedThisSession = false
 
+    private val connectivityManager = application.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            super.onAvailable(network)
+            Log.d("Back4App", "Network available callback triggered")
+            if (_uiState.value.isOffline || _uiState.value.errorRes != null) {
+                fetchReports(force = true)
+            }
+        }
+    }
+
+    init {
+        try {
+            val request = NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build()
+            connectivityManager.registerNetworkCallback(request, networkCallback)
+        } catch (e: Exception) {
+            Log.e("Back4App", "Error registering network callback", e)
+        }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        try {
+            connectivityManager.unregisterNetworkCallback(networkCallback)
+        } catch (e: Exception) {
+            Log.e("Back4App", "Error unregistering network callback", e)
+        }
+    }
+
+    private fun isNetworkAvailable(): Boolean {
+        val network = connectivityManager.activeNetwork ?: return false
+        val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
     // Fetches SYNCED reports directly from Parse on IO (not persisted in Room).
     fun fetchReports(force: Boolean = false) {
         if (isFetching || (!force && hasFetchedThisSession)) return
+
+        if (!isNetworkAvailable()) {
+            _uiState.update { current ->
+                current.copy(
+                    isLoading = false,
+                    isOffline = true,
+                    errorRes = R.string.mr_load_failed,
+                )
+            }
+            return
+        }
+
         isFetching = true
-        _uiState.update { it.copy(isLoading = true) }
+        _uiState.update {
+            it.copy(
+                isLoading = true,
+                isOffline = false,
+                errorRes = null,
+                sessionExpired = false,
+            )
+        }
 
         viewModelScope.launch {
             try {
@@ -48,8 +111,25 @@ class ReportViewModel : ViewModel() {
                     isLoading = false,
                 )
             } catch (e: ParseException) {
-                Log.e("Back4App", "Error fetching reports: ${e.message}")
-                _uiState.update { it.copy(isLoading = false) }
+                Log.e("Back4App", "Error fetching reports (code=${e.code}): ${e.message}")
+                // Keep any previously loaded reports in state so a failed refresh doesn't clear the UI.
+                _uiState.update { current ->
+                    when (e.code) {
+                        ParseException.CONNECTION_FAILED -> current.copy(
+                            isLoading = false,
+                            isOffline = true,
+                            errorRes = R.string.mr_load_failed,
+                        )
+                        ParseException.INVALID_SESSION_TOKEN -> current.copy(
+                            isLoading = false,
+                            sessionExpired = true,
+                        )
+                        else -> current.copy(
+                            isLoading = false,
+                            errorRes = R.string.mr_load_failed,
+                        )
+                    }
+                }
             } finally {
                 isFetching = false
                 if (_uiState.value.isLoading) {
@@ -57,6 +137,12 @@ class ReportViewModel : ViewModel() {
                 }
             }
         }
+    }
+
+    fun resetForSignOut() {
+        isFetching = false
+        hasFetchedThisSession = false
+        _uiState.value = ReportUiState()
     }
 
     private fun ParseObject.toReportEntity(): ReportEntity = ReportEntity(

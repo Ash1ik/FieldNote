@@ -24,4 +24,6 @@
     <string name="mr_demo_work_message">Run this only on a test report. It will be marked synced locally when connected, but nothing will upload.</string>
     <string name="mr_demo_work_queue">Queue demo sync</string>
     <string name="mr_nothing_to_sync">No pending reports to sync</string>
+    <string name="mr_load_failed">Couldn\'t load synced reports. Tap sync to retry.</string>
+    <string name="mr_session_expired">Session expired. Please sign in again.</string>
 </resources>

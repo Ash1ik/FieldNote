@@ -23,15 +23,18 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.example.fieldnote.R
 import com.example.fieldnote.databinding.FragmentReportsBinding
+import com.example.fieldnote.feature.auth.login.LoginFragment
 import com.example.fieldnote.feature.report.data.local.ReportDatabaseProvide
 import com.example.fieldnote.feature.report.data.local.ReportEntity
 import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.badge.BadgeUtils
 import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.parse.ParseUser
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.util.UUID
+import androidx.fragment.app.FragmentManager
 
 
 class ReportsFragment : Fragment(R.layout.fragment_reports) {
@@ -89,7 +92,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
         val dao = ReportDatabaseProvide.reportsDatabase(context).reportDao()
         var latestReports = emptyList<ReportEntity>()
-        var isRemoteLoading = reportViewModel.uiState.value.isLoading
+        var latestRemoteState = reportViewModel.uiState.value
 
         val syncAnimator = ObjectAnimator.ofFloat(binding.reportSyncIcon, View.ROTATION, 0f, 360f).apply {
             duration = 1000L
@@ -109,12 +112,19 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
         binding.reportSyncIcon.setOnClickListener {
             viewLifecycleOwner.lifecycleScope.launch {
+                if (latestRemoteState.isOffline) {
+                    Toast.makeText(context, "Device is offline", Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
                 val pendingIds = dao.getPendingReportIds()
                 if (pendingIds.isNotEmpty()) {
                     setSyncing(true)
                     DemoReportSyncWorker.enqueueAll(context, pendingIds)
                 } else {
-                    Toast.makeText(context, R.string.mr_nothing_to_sync, Toast.LENGTH_SHORT).show()
+                    val hasRemoteError = latestRemoteState.errorRes != null
+                    if (!hasRemoteError) {
+                        Toast.makeText(context, R.string.mr_nothing_to_sync, Toast.LENGTH_SHORT).show()
+                    }
                     reportViewModel.fetchReports(force = true)
                 }
             }
@@ -213,11 +223,18 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
             } else {
                 submitted.filter { filter == null || it.status == filter }
             }
-            binding.reportsEmpty.text =
-                if (showingDrafts) getString(R.string.mr_drafts_empty) else defaultEmptyText
+            binding.offlineBanner.isVisible = latestRemoteState.isOffline
+
+            val remoteRelevantFilter = filter == null || filter == "SYNCED"
+            val errorRes = latestRemoteState.errorRes
+            binding.reportsEmpty.text = when {
+                showingDrafts -> getString(R.string.mr_drafts_empty)
+                remoteRelevantFilter && errorRes != null -> getString(errorRes)
+                else -> defaultEmptyText
+            }
 
             val showShimmer =
-                isRemoteLoading && !showingDrafts && (filter == null || filter == "SYNCED") && recent.isEmpty()
+                latestRemoteState.isLoading && !showingDrafts && remoteRelevantFilter && recent.isEmpty()
             binding.reportsShimmer.isVisible = showShimmer
             binding.reportsEmpty.isVisible = !showShimmer && recent.isEmpty()
             binding.reportRows.isVisible = !showShimmer && recent.isNotEmpty()
@@ -255,10 +272,32 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                             compareByDescending<ReportEntity> { it.timeStamp }
                                 .thenByDescending { it.id },
                         )
-                        Triple(remoteState.isLoading, merged, confirmedPendingIds)
-                    }.collect { (loading, reports, confirmedPendingIds) ->
-                        isRemoteLoading = loading
+                        Triple(remoteState, merged, confirmedPendingIds)
+                    }.collect { (remoteState, reports, confirmedPendingIds) ->
+                        if (remoteState.sessionExpired) {
+                            Toast.makeText(context, R.string.mr_session_expired, Toast.LENGTH_SHORT).show()
+                            reportViewModel.resetForSignOut()
+                            ParseUser.logOutInBackground()
+                            parentFragmentManager.popBackStack(
+                                null,
+                                FragmentManager.POP_BACK_STACK_INCLUSIVE,
+                            )
+                            parentFragmentManager.beginTransaction()
+                                .setReorderingAllowed(true)
+                                .replace(R.id.fragment_host, LoginFragment())
+                                .commit()
+                            return@collect
+                        }
+
+                        val wasOffline = latestRemoteState.isOffline
+                        latestRemoteState = remoteState
                         render(reports)
+                        if (remoteState.isOffline || remoteState.errorRes != null) {
+                            setSyncing(false)
+                        }
+                        if (remoteState.isOffline && !wasOffline) {
+                            Toast.makeText(context, "Device is offline", Toast.LENGTH_SHORT).show()
+                        }
                         if (confirmedPendingIds.isNotEmpty()) {
                             dao.deletePendingBySubmissionIds(confirmedPendingIds)
                         }
@@ -270,7 +309,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                         WorkManager.getInstance(context)
                             .getWorkInfosByTagFlow(DemoReportSyncWorker.WORK_TAG)
                             .collect { workInfos ->
-                                val hasActiveWork = workInfos.any { !it.state.isFinished }
+                                val hasActiveWork = workInfos.any { !it.state.isFinished } && !latestRemoteState.isOffline
                                 val succeededIds = workInfos
                                     .asSequence()
                                     .filter { it.state == WorkInfo.State.SUCCEEDED }
