@@ -7,8 +7,8 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.example.fieldnote.R
 import com.example.fieldnote.databinding.FragmentLoginBinding
-import com.example.fieldnote.feature.report.ReportViewModel
-import com.example.fieldnote.feature.report.ReportsFragment
+import com.example.fieldnote.feature.report.ui.reports.ReportViewModel
+import com.example.fieldnote.feature.report.ui.reports.ReportsFragment
 
 class LoginFragment: Fragment(R.layout.fragment_login) {
 

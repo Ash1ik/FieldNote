@@ -1,4 +1,4 @@
-package com.example.fieldnote.feature.report
+package com.example.fieldnote.feature.report.ui.reports
 
 import com.example.fieldnote.feature.report.data.local.ReportEntity
 

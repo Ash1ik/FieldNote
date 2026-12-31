@@ -1,4 +1,4 @@
-package com.example.fieldnote.feature.report
+package com.example.fieldnote.feature.report.ui.reports
 
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
@@ -26,6 +26,8 @@ import com.example.fieldnote.databinding.FragmentReportsBinding
 import com.example.fieldnote.feature.auth.login.LoginFragment
 import com.example.fieldnote.feature.report.data.local.ReportDatabaseProvide
 import com.example.fieldnote.feature.report.data.local.ReportEntity
+import com.example.fieldnote.feature.report.ui.newreport.NewReportFragment
+import com.example.fieldnote.feature.report.worker.DemoReportSyncWorker
 import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.badge.BadgeUtils
 import com.google.android.material.badge.ExperimentalBadgeUtils

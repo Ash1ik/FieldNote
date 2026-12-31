@@ -1,4 +1,4 @@
-package com.example.fieldnote.feature.report
+package com.example.fieldnote.feature.report.ui.newreport
 
 import android.R.attr.elevation
 import android.graphics.drawable.GradientDrawable

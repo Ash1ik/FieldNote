@@ -182,7 +182,7 @@
             </HorizontalScrollView>
         </LinearLayout>
 
-        <com.example.fieldnote.feature.report.ReportsShimmerView
+        <com.example.fieldnote.feature.report.ui.reports.ReportsShimmerView
             android:id="@+id/reports_shimmer"
             android:layout_width="match_parent"
             android:layout_height="0dp"

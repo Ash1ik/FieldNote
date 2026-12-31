@@ -8,8 +8,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
 import com.example.fieldnote.feature.auth.login.LoginFragment
-import com.example.fieldnote.feature.report.ReportViewModel
-import com.example.fieldnote.feature.report.ReportsFragment
+import com.example.fieldnote.feature.report.ui.reports.ReportViewModel
+import com.example.fieldnote.feature.report.ui.reports.ReportsFragment
 import com.parse.ParseUser
 
 class MainActivity : AppCompatActivity() {

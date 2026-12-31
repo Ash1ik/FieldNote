@@ -1,4 +1,4 @@
-package com.example.fieldnote.feature.report
+package com.example.fieldnote.feature.report.ui.reports
 
 import android.animation.ValueAnimator
 import android.content.Context
