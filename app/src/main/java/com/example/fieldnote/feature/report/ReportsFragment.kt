@@ -5,9 +5,11 @@ import android.animation.ValueAnimator
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
 import android.widget.TextView
 import android.widget.Toast
+import kotlin.math.abs
 import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
 import androidx.core.view.doOnLayout
@@ -120,10 +122,45 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
         fun color(id: Int) = ContextCompat.getColor(context,id)
 
+        val statAnimators = mutableMapOf<Int, ValueAnimator>()
+        val statTargets = mutableMapOf<Int, Int>()
+
+        fun stopStatAnimations() {
+            statAnimators.forEach { (id, animator) ->
+                animator.cancel()
+                statTargets[id]?.let { target ->
+                    view.findViewById<View>(id)
+                        ?.findViewById<TextView>(R.id.stat_value)
+                        ?.text = target.toString()
+                }
+            }
+            statAnimators.clear()
+        }
+
         fun showStat(titleID: Int, count: Int, label: Int) {
             val title = view.findViewById<View>(titleID)
-            title.findViewById<TextView>(R.id.stat_value).text = count.toString()
+            val valueView = title.findViewById<TextView>(R.id.stat_value)
             title.findViewById<TextView>(R.id.stat_label).setText(label)
+
+            if (statTargets[titleID] == count) return
+            statTargets[titleID] = count
+
+            statAnimators.remove(titleID)?.cancel()
+
+            val start = valueView.text.toString().toIntOrNull() ?: 0
+            if (start == count) {
+                valueView.text = count.toString()
+                return
+            }
+
+            statAnimators[titleID] = ValueAnimator.ofInt(start, count).apply {
+                duration = (abs(count - start) * 30L).coerceIn(250L, 700L)
+                interpolator = DecelerateInterpolator()
+                addUpdateListener { animator ->
+                    valueView.text = (animator.animatedValue as Int).toString()
+                }
+                start()
+            }
         }
 
         fun render(reports: List<ReportEntity>) {
@@ -258,6 +295,7 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                             }
                     } finally {
                         setSyncing(false)
+                        stopStatAnimations()
                     }
                 }
             }
