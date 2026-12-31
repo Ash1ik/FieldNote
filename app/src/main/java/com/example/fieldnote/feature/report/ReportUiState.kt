@@ -1,0 +1,8 @@
+package com.example.fieldnote.feature.report
+
+import com.example.fieldnote.feature.report.data.local.ReportEntity
+
+data class ReportUiState (
+    val total: Int = 0,
+    val reports: List<ReportEntity> = emptyList()
+)

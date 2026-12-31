@@ -1,20 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:padding="@dimen/fn_screen_padding"
     android:background="@color/fn_background"
-    android:orientation="vertical"
-    android:paddingLeft="@dimen/fn_screen_padding"
-    android:paddingRight="@dimen/fn_screen_padding"
-    android:paddingBottom="@dimen/fn_screen_padding">
+    xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="320dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -117,10 +119,10 @@
                     style="@style/MyReportsText"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
-                    android:text="@string/mr_recent"
-                    android:gravity="center_vertical"
-                    android:textSize="17sp"
                     android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:text="@string/mr_recent"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
 
                 <androidx.appcompat.widget.AppCompatImageButton
@@ -128,8 +130,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="48dp"
                     android:layout_weight="1"
-                    android:contentDescription="@string/mr_sync_report"
                     android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/mr_sync_report"
                     android:scaleType="center"
                     app:srcCompat="@drawable/ic_sync"
                     app:tint="@color/fn_text_secondary" />
@@ -170,6 +172,7 @@
                         android:id="@+id/filter_failed"
                         style="@style/MyReportsFilter"
                         android:text="@string/mr_failed" />
+
                     <com.google.android.material.chip.Chip
                         android:id="@+id/filter_drafts"
                         style="@style/MyReportsFilter"
@@ -177,33 +180,40 @@
 
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>
-
-            <TextView
-                android:id="@+id/reports_empty"
-                style="@style/MyReportsText"
-                android:gravity="center"
-                android:paddingTop="@dimen/fn_reports_empty_padding"
-                android:paddingBottom="@dimen/fn_reports_empty_padding"
-                android:text="@string/mr_empty"
-                android:textColor="@color/fn_text_secondary"
-                android:visibility="gone" />
-
-            <LinearLayout
-                android:id="@+id/report_rows"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/fn_reports_space_16"
-                android:orientation="vertical" />
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/new_report_button"
-        style="@style/FieldNotePrimaryButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/fn_reports_space_12"
-        android:minHeight="@dimen/fn_reports_touch_min_height"
-        android:text="@string/mr_new_report"
-        android:textSize="14sp" />
-</LinearLayout>
+        <TextView
+            android:id="@+id/reports_empty"
+            style="@style/MyReportsText"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:paddingTop="@dimen/fn_reports_empty_padding"
+            android:paddingBottom="@dimen/fn_reports_empty_padding"
+            android:text="@string/mr_empty"
+            android:textColor="@color/fn_text_secondary"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/report_rows"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/fn_reports_space_16"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/item_report" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/new_report_button"
+            style="@style/FieldNotePrimaryButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/fn_reports_space_12"
+            android:minHeight="@dimen/fn_reports_touch_min_height"
+            android:text="@string/mr_new_report"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -6,7 +6,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.ViewModelProvider
 import com.example.fieldnote.feature.auth.login.LoginFragment
+import com.example.fieldnote.feature.report.ReportViewModel
 import com.example.fieldnote.feature.report.ReportsFragment
 import com.parse.ParseUser
 
@@ -24,7 +26,12 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        val firstScreen = if (!ParseUser.getCurrentUser()?.sessionToken.isNullOrBlank()) {
+        val isSignedIn = !ParseUser.getCurrentUser()?.sessionToken.isNullOrBlank()
+        if (isSignedIn) {
+            ViewModelProvider(this)[ReportViewModel::class.java].fetchReports()
+        }
+
+        val firstScreen = if (isSignedIn) {
             ReportsFragment()
         } else {
             LoginFragment()

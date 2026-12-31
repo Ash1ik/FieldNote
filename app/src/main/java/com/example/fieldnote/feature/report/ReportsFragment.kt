@@ -1,10 +1,7 @@
 package com.example.fieldnote.feature.report
 
 import android.content.res.ColorStateList
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.format.DateFormat
-import android.text.format.DateUtils
 import android.view.View
 import android.widget.TextView
 import androidx.annotation.OptIn
@@ -13,8 +10,11 @@ import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.example.fieldnote.R
 import com.example.fieldnote.databinding.FragmentReportsBinding
 import com.example.fieldnote.feature.report.data.local.ReportDatabaseProvide
@@ -23,8 +23,9 @@ import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.badge.BadgeUtils
 import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import java.util.Date
+import java.util.UUID
 
 
 class ReportsFragment : Fragment(R.layout.fragment_reports) {
@@ -35,6 +36,8 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
 
         val binding = FragmentReportsBinding.bind(view)
         val context = requireContext()
+
+        val reportViewModel = ViewModelProvider(requireActivity())[ReportViewModel::class.java]
 
         val draftBadge = BadgeDrawable.create(context).apply {
             setTextAppearance(R.style.FieldNoteDraftBadgeText)
@@ -61,6 +64,22 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
         }
 
         binding.newReportButton.setOnClickListener { openForm(NewReportFragment()) }
+
+        val reportsAdapter = ReportsAdapter(
+            onDraftClick = { submissionId -> openForm(NewReportFragment.forDraft(submissionId)) },
+            onPendingClick = { report ->
+                MaterialAlertDialogBuilder(context)
+                    .setTitle(report.title)
+                    .setMessage(R.string.mr_demo_work_message)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.mr_demo_work_queue) { _, _ ->
+                        DemoReportSyncWorker.enqueue(context, report.id)
+                    }
+                    .show()
+            },
+        )
+        binding.reportRows.adapter = reportsAdapter
+        binding.reportRows.setHasFixedSize(true)
 
         val dao = ReportDatabaseProvide.reportsDatabase(context).reportDao()
         var latestReports = emptyList<ReportEntity>()
@@ -127,85 +146,47 @@ class ReportsFragment : Fragment(R.layout.fragment_reports) {
                 if (showingDrafts) getString(R.string.mr_drafts_empty) else defaultEmptyText
 
             binding.reportsEmpty.isVisible = recent.isEmpty()
-            binding.reportRows.removeAllViews()
-
-            recent.forEach { report ->
-
-                val date = Date(report.timeStamp)
-                val clock = DateFormat.getTimeFormat(requireContext()).format(date)
-
-                val row = layoutInflater.inflate(R.layout.item_report, binding.reportRows, false)
-                val title = row.findViewById<TextView>(R.id.report_title)
-                val time = row.findViewById<TextView>(R.id.report_meta)
-                val status = row.findViewById<TextView>(R.id.report_status)
-
-                title.text = if (showingDrafts && report.title.isBlank()) {
-                    getString(R.string.mr_draft_untitled)
-                } else {
-                    report.title
-                }
-
-                if (showingDrafts) {
-                    report.submissionId?.let { id ->
-                        row.setOnClickListener {
-                            openForm(NewReportFragment.forDraft(id))
-                        }
-                    }
-                } else if (report.status == "PENDING") {
-                    row.setOnClickListener {
-                        MaterialAlertDialogBuilder(context)
-                            .setTitle(report.title)
-                            .setMessage(R.string.mr_demo_work_message)
-                            .setNegativeButton(android.R.string.cancel, null)
-                            .setPositiveButton(R.string.mr_demo_work_queue) { _, _ ->
-                                DemoReportSyncWorker.enqueue(context, report.id)
-                            }
-                            .show()
-                    }
-                }
-
-                val (label, background, foreground) = when (report.status) {
-                    "SYNCED" -> Triple(R.string.mr_synced, R.color.fn_synced_bg, R.color.fn_synced_text)
-                    "PENDING" -> Triple(R.string.mr_pending, R.color.fn_pending_bg, R.color.fn_pending_text)
-                    "FAILED" -> Triple(R.string.mr_failed, R.color.fn_failed_bg, R.color.fn_failed_text)
-                    "DRAFT" -> Triple(R.string.mr_drafts, R.color.fn_drafts_bg, R.color.fn_drafts_text)
-                    else -> Triple(R.string.mr_unknown, R.color.fn_border, R.color.fn_text_secondary)
-                }
-                time.text = when {
-                    report.timeStamp <= 0L -> getString(R.string.mr_time_unknown)
-                    DateUtils.isToday(report.timeStamp) -> getString(R.string.mr_today_at,clock)
-                    else -> DateFormat.getDateFormat(requireContext()).format(date) + "," + clock
-                }
-                time.setTextColor(color(R.color.fn_status_bar))
-                status.setText(label)
-                status.setTextColor(color(foreground))
-                status.background = GradientDrawable().apply {
-                    setColor(color(background))
-                    cornerRadius = resources.getDimension(R.dimen.fn_reports_badge_radius)
-                }
-                binding.reportRows.addView(row)
-            }
-
-            binding.newReportButton.setOnClickListener {
-                parentFragmentManager.beginTransaction()
-                    .setReorderingAllowed(false)
-                    .replace(R.id.fragment_host, NewReportFragment())
-                    .addToBackStack("new_report")
-                    .commit()
-            }
+            binding.reportRows.isVisible = recent.isNotEmpty()
+            reportsAdapter.submitList(recent)
         }
 
         binding.reportFilters.setOnCheckedStateChangeListener { _, _ ->
             render(latestReports)
         }
 
+        var initializedSyncObserver = false
+        val seenSucceededIds = mutableSetOf<UUID>()
+
         viewLifecycleOwner.lifecycleScope.launch {
-            // Keep the existing practice row for this UI checkpoint only.
-            if (dao.getReportsOnce().isEmpty()) {
-                dao.insert(ReportEntity(title = getString(R.string.mr_seed)))
-            }
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                dao.observeReports().collect { reports -> render(reports) }
+                launch {
+                    combine(dao.observeReports(), reportViewModel.uiState) { localReports, remoteState ->
+                        val nonSyncedLocal = localReports.filter { it.status != "SYNCED" }
+                        val syncedRemote = remoteState.reports.filter { it.status == "SYNCED" }
+                        (nonSyncedLocal + syncedRemote).sortedWith(
+                            compareByDescending<ReportEntity> { it.timeStamp }
+                                .thenByDescending { it.id }
+                        )
+                    }.collect { reports -> render(reports) }
+                }
+
+                launch {
+                    WorkManager.getInstance(context)
+                        .getWorkInfosByTagFlow(DemoReportSyncWorker.WORK_TAG)
+                        .collect { workInfos ->
+                            val succeededIds = workInfos
+                                .filter { it.state == WorkInfo.State.SUCCEEDED }
+                                .map { it.id }
+                                .toSet()
+
+                            if (!initializedSyncObserver) {
+                                seenSucceededIds.addAll(succeededIds)
+                                initializedSyncObserver = true
+                            } else if (seenSucceededIds.addAll(succeededIds)) {
+                                reportViewModel.fetchReports(force = true)
+                            }
+                        }
+                }
             }
         }
 

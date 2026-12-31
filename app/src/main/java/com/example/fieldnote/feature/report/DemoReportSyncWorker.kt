@@ -51,8 +51,8 @@ class DemoReportSyncWorker(
             }.also { it.save() }
 
             val objectId = savedReport.objectId ?: return@withContext Result.failure()
-            dao.markReportSynced(reportId)
-            Log.d("FieldNoteSync", "Report $reportId confirmed in Parse: $objectId")
+            dao.deletePendingReport(reportId)
+            Log.d("FieldNoteSync", "Report $reportId confirmed in Parse and deleted from Room: $objectId")
             Result.success()
         } catch (e: ParseException) {
             Log.w("FieldNoteSync", "Parse did not confirm the report. Code: ${e.code}")
@@ -63,11 +63,13 @@ class DemoReportSyncWorker(
 
     companion object {
         private const val TAG = "FieldNoteSync"
+        const val WORK_TAG = "parse-report-sync"
         private const val KEY_REPORT_ID = "report_id"
         private const val KEY_REPORT_UPLOAD = "real_upload"
 
         fun enqueue(context: Context, reportId: Long) {
             val request = OneTimeWorkRequestBuilder<DemoReportSyncWorker>()
+                .addTag(WORK_TAG)
                 .setInputData(workDataOf(KEY_REPORT_ID to reportId, KEY_REPORT_UPLOAD to true))
                 .setConstraints(
                     Constraints.Builder()

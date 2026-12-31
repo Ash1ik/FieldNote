@@ -47,11 +47,10 @@ interface ReportDao {
 
 
     @Query("""
-        UPDATE reports
-        SET status = 'SYNCED'
+        DELETE FROM reports
         WHERE id = :reportId AND status = 'PENDING'
     """)
-    suspend fun markReportSynced(reportId: Long): Int
+    suspend fun deletePendingReport(reportId: Long): Int
 
     @Query("SELECT * FROM reports WHERE id = :reportId AND status = 'PENDING' LIMIT 1")
     suspend fun getPendingReport(reportId: Long): ReportEntity?

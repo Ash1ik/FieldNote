@@ -7,15 +7,19 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.example.fieldnote.R
 import com.example.fieldnote.databinding.FragmentLoginBinding
+import com.example.fieldnote.feature.report.ReportViewModel
 import com.example.fieldnote.feature.report.ReportsFragment
 
 class LoginFragment: Fragment(R.layout.fragment_login) {
+
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         val binding = FragmentLoginBinding.bind(view)
         val viewModel = ViewModelProvider(this)[LoginViewModel::class.java]
+        val reportViewModel = ViewModelProvider(requireActivity())[ReportViewModel::class.java]
 
         binding.signInButton.setOnClickListener {
             viewModel.signIn(
@@ -25,8 +29,8 @@ class LoginFragment: Fragment(R.layout.fragment_login) {
         }
 
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
-
             if (state.isSignedIn) {
+                reportViewModel.fetchReports(force = true)
                 parentFragmentManager.beginTransaction()
                     .setReorderingAllowed(true)
                     .replace(R.id.fragment_host, ReportsFragment())
